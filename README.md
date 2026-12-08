@@ -19,11 +19,12 @@
 </p>
 
 [Live Demo](https://faewon.github.io/eKYC-Prototype/) •
-[Feature Overview](#feature-overview-prototype-scope) •
+[Capabilities](#core-capabilities-grid) •
+[Visual Gallery](#visual-evidence-gallery) •
 [Architecture](#system-architecture) •
 [Quick Start](#quick-start) •
 [Verification](#verification--tests) •
-[Docs Index](docs/README.md)
+[Docs Hub](docs/README.md)
 
 </div>
 
@@ -43,19 +44,40 @@
 
 ---
 
-## Screenshots
+## Core Capabilities Grid
 
-### Live Product Showcase (`index.html`)
-<img src="assets/screenshot-showcase.png" alt="ABC Bank Product Showcase" width="100%"/>
+| ABC Mobile · eKYC Flow | ABC Mobile · Banking App | Operations Portal · Workbench | Operations Portal · Governance |
+| :--- | :--- | :--- | :--- |
+| • 5-step onboarding (`M01`–`M03`)<br/>• VN phone regex + 120s SMS OTP<br/>• 2-sided CCCD & 3-step Liveness<br/>• Review (`SCR-M03-04`) & consent | • 4-tab native navigation + Settings<br/>• 3D flip card (masked by default)<br/>• Daily eKYC limit & push alerts<br/>• Savings Pots, Net Cashflow & Virtual Card | • Live SLA queue & Bulk Triage<br/>• `Ctrl+K` Command Palette & Drawer<br/>• Consolidated Risk Score (0–100)<br/>• CCCD Inspector (Zoom/Rotate/Contrast) | • Live Visual Rule Engine (`SCR-B05-07`)<br/>• RBAC matrix with SoD violation alert<br/>• Core Banking `queryByRequestId` sync<br/>• Read-only Audit Log, API Log & CSV |
 
-### ABC Mobile — Home, Savings Pots & Cashflow Analytics (`mobile.html`)
-<img src="assets/screenshot-mobile.png" alt="ABC Mobile 3-Screen Gallery" width="100%"/>
+---
 
-### Operations Portal — Case Detail Workbench & Document Inspector (`website.html`)
-<img src="assets/screenshot-portal.png" alt="Operations Portal Case Detail" width="100%"/>
+## Visual Evidence Gallery
 
-### Operations Portal — 7-Day Trend Dashboard (`website.html`)
-<img src="assets/screenshot-dashboard.png" alt="Operations Portal Dashboard" width="100%"/>
+<div align="center">
+  <table>
+    <tr>
+      <td width="50%" align="center">
+        <img src="assets/screenshot-showcase.png" alt="ABC Bank Product Showcase" width="100%"/><br/>
+        <sub><b>1. Product Showcase (<code>index.html</code>)</b> — Live synchronized Portal &amp; Mobile dual preview</sub>
+      </td>
+      <td width="50%" align="center">
+        <img src="assets/screenshot-mobile.png" alt="ABC Mobile 3-Screen Gallery" width="100%"/><br/>
+        <sub><b>2. ABC Mobile (<code>mobile.html</code>)</b> — 3D Card, Savings Pots rings &amp; Net Cashflow</sub>
+      </td>
+    </tr>
+    <tr>
+      <td width="50%" align="center">
+        <img src="assets/screenshot-portal.png" alt="Operations Portal Case Detail" width="100%"/><br/>
+        <sub><b>3. Case Workbench (<code>website.html</code>)</b> — Risk Score, CIF Diff &amp; CCCD Document Inspector</sub>
+      </td>
+      <td width="50%" align="center">
+        <img src="assets/screenshot-dashboard.png" alt="Operations Portal Dashboard" width="100%"/><br/>
+        <sub><b>4. Operations Dashboard (<code>website.html</code>)</b> — 7-Day SVG Trend &amp; Queue Backlog</sub>
+      </td>
+    </tr>
+  </table>
+</div>
 
 ---
 
