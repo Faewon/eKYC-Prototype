@@ -782,7 +782,7 @@
       idConfirmed: false,
       t1: false, t2: false, t3: false,
       sheet: null,
-      loggedInAppId: params.get("view") === "bank_home" ? "APP-20261201-000123" : null,
+      loggedInAppId: ["bank_home", "pots", "insights", "profile", "settings"].includes(params.get("view")) ? "APP-20261201-000123" : null,
       hideBalance: true,
       loginPhone: "0912345678",
       loginPass: "AbcBank@2026",
@@ -1309,7 +1309,7 @@
           </div>
           <div class="phone-body">
             <div class="id-header" onclick="nav('profile','kyc_info')">
-              <span class="id-avatar">${initials}</span>
+              <img src="assets/sample-portrait.jpg" alt="Ảnh đại diện khách hàng" class="id-avatar" style="object-fit:cover;padding:0;border:1px solid var(--hairline);">
               <div style="flex:1;min-width:0;">
                 <div style="font-size:15px;font-weight:500;color:var(--ink-1);">${acct.fullName}</div>
                 <div style="margin-top:3px;"><span class="status-tag"><span class="s-dot ok"></span>Đã xác minh eKYC · <span class="mono">${acct.cif || "CIF"}</span></span></div>
@@ -1486,8 +1486,8 @@
           ${appBar(isBack ? "Mặt sau CCCD" : "Mặt trước CCCD", isBack ? "nav('cam_front')" : "nav('draft_ok')")}
           <div class="phone-body" style="text-align:center;">
             <div style="font-size:15px;font-weight:500;">${isBack ? "Đặt mặt sau CCCD vào trong khung" : "Đặt mặt trước CCCD vào trong khung"}</div>
-            <div class="cam-frame ${isBack ? "ok" : ""}">
-              <span style="color:#A3A9B8;font-size:13px;">${isBack ? "Mặt sau CCCD gắn chip" : "Mặt trước CCCD gắn chip"}</span>
+            <div class="cam-frame ${isBack ? "ok" : ""}" style="overflow:hidden;">
+              <img src="${isBack ? "assets/sample-cccd-back.png" : "assets/sample-cccd-front.png"}" alt="${isBack ? "Mặt sau CCCD" : "Mặt trước CCCD"}" style="width:100%;height:100%;object-fit:cover;display:block;">
             </div>
             <div style="font-size:12px;color:#7A8296;">Đủ ánh sáng, không lóa và hiển thị đủ 4 góc</div>
           </div>
@@ -1516,7 +1516,10 @@
           ${appBar("Xác thực khuôn mặt", "nav('cam_back')")}
           <div class="phone-body" style="text-align:center;">
             <div style="font-size:18px;font-weight:500;margin-top:8px;">${prompts[APP.livenessStep]}</div>
-            <div class="face-oval"><span style="color:#A3A9B8;font-size:13px;">Bước ${APP.livenessStep + 1} / 3</span></div>
+            <div class="face-oval" style="overflow:hidden;position:relative;">
+              <img src="assets/sample-portrait.jpg" alt="Ảnh xác thực khuôn mặt" style="width:100%;height:100%;object-fit:cover;display:block;transform:translateX(${APP.livenessStep === 1 ? "-8px" : APP.livenessStep === 2 ? "8px" : "0"}) scale(1.04);transition:transform 280ms var(--ease);">
+              <span style="position:absolute;bottom:10px;background:rgba(11,13,20,0.72);color:#EEF0F5;padding:3px 10px;border-radius:999px;font-size:11px;">Bước ${APP.livenessStep + 1} / 3</span>
+            </div>
             <div style="width:224px;height:4px;background:rgba(255,255,255,0.12);border-radius:2px;margin:0 auto;overflow:hidden;"><div class="live-bar-fill" style="transform:scaleX(${(pct / 100).toFixed(2)});"></div></div>
           </div>
           <div class="phone-footer">

@@ -43,6 +43,22 @@
 
 ---
 
+## Screenshots
+
+### Live Product Showcase (`index.html`)
+<img src="assets/screenshot-showcase.png" alt="ABC Bank Product Showcase" width="100%"/>
+
+### ABC Mobile — Home, Savings Pots & Cashflow Analytics (`mobile.html`)
+<img src="assets/screenshot-mobile.png" alt="ABC Mobile 3-Screen Gallery" width="100%"/>
+
+### Operations Portal — Case Detail Workbench & Document Inspector (`website.html`)
+<img src="assets/screenshot-portal.png" alt="Operations Portal Case Detail" width="100%"/>
+
+### Operations Portal — 7-Day Trend Dashboard (`website.html`)
+<img src="assets/screenshot-dashboard.png" alt="Operations Portal Dashboard" width="100%"/>
+
+---
+
 ## Feature Overview (Prototype Scope)
 
 | Capability | What the code actually does |

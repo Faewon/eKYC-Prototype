@@ -21,6 +21,13 @@ REQUIRED_FILES = [
     "README.md",
     "LICENSE",
     "assets/banner.png",
+    "assets/sample-portrait.jpg",
+    "assets/sample-cccd-front.png",
+    "assets/sample-cccd-back.png",
+    "assets/screenshot-showcase.png",
+    "assets/screenshot-mobile.png",
+    "assets/screenshot-portal.png",
+    "assets/screenshot-dashboard.png",
     "docs/README.md",
     "docs/architecture.md",
     "docs/design-system.md",
@@ -55,7 +62,7 @@ for htmlf in ("index.html", "mobile.html", "website.html"):
 
     # Verify local static asset references
     for attr in re.findall(r'(?:src|href)="([^"]+)"', text):
-        if attr.startswith(("http://", "https://", "#", "mailto:")):
+        if attr.startswith(("http://", "https://", "#", "mailto:")) or "${" in attr:
             continue
         clean = attr.split("?")[0].split("#")[0]
         if clean and not (ROOT / clean).exists():

@@ -385,7 +385,7 @@
 
     /* Inline Document Inspector & Bulk Bar */
     .doc-stage {
-      height: 176px;
+      height: 220px;
       background: var(--bg);
       border: 1px solid var(--hairline);
       border-radius: 12px;
@@ -395,20 +395,32 @@
       justify-content: center;
       margin-bottom: 12px;
     }
-    .doc-card-mock {
-      width: 248px;
-      height: 148px;
-      border-radius: 10px;
-      background: #E8F0FA;
-      border: 1.5px solid #0B4F8F;
-      padding: 12px;
-      color: #111827;
-      font-size: 11px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+    .doc-img {
+      max-width: 92%;
+      max-height: 92%;
+      border-radius: 8px;
+      object-fit: contain;
       transition: transform 180ms var(--ease), filter 180ms var(--ease);
     }
+    .doc-thumbs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .doc-thumb {
+      border: 1.5px solid var(--hairline);
+      border-radius: 8px;
+      padding: 6px;
+      background: var(--bg);
+      cursor: pointer;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--ink-2);
+      transition: border-color 140ms var(--ease);
+    }
+    .doc-thumb.active { border-color: var(--accent); color: var(--ink-1); font-weight: 500; }
+    .doc-thumb img { width: 100%; height: 48px; object-fit: cover; border-radius: 5px; display: block; margin-bottom: 4px; }
     .bulk-bar {
       display: flex;
       align-items: center;
@@ -522,6 +534,7 @@
       docZoom: 1,
       docRot: 0,
       docHiContrast: false,
+      docAsset: "front",
       lastAppCount: ABC_DB.load().applications.length,
       chartTbl: {},
     };
@@ -841,15 +854,12 @@
                   </div>
                 </div>
                 <div class="doc-stage">
-                  <div class="doc-card-mock" style="transform:scale(${P.docZoom}) rotate(${P.docRot}deg);filter:${P.docHiContrast ? "contrast(1.45) saturate(1.2)" : "none"};">
-                    <div style="display:flex;justify-content:space-between;font-weight:600;color:#0B4F8F;"><span>CĂN CƯỚC CÔNG DÂN</span><span class="mono">CHIP</span></div>
-                    <div>
-                      <div class="mono" style="font-size:12px;font-weight:600;margin-bottom:2px;">${mask(a.cccd)}</div>
-                      <div style="font-weight:600;">${a.fullName || "—"}</div>
-                      <div class="mono" style="font-size:10px;color:#4B5565;">NS: ${a.dob || "—"} · ${a.gender || "Nam"}</div>
-                    </div>
-                    <div style="font-size:9.5px;color:#4B5565;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${a.permAddress || "—"}</div>
-                  </div>
+                  <img class="doc-img" src="${P.docAsset === "back" ? "assets/sample-cccd-back.png" : P.docAsset === "face" ? "assets/sample-portrait.jpg" : "assets/sample-cccd-front.png"}" alt="Chứng từ eKYC" style="transform:scale(${P.docZoom}) rotate(${P.docRot}deg);filter:${P.docHiContrast ? "contrast(1.45) saturate(1.15)" : "none"};">
+                </div>
+                <div class="doc-thumbs">
+                  <button class="doc-thumb ${P.docAsset === "front" ? "active" : ""}" onclick="P.docAsset='front';P.docZoom=1;P.docRot=0;render()"><img src="assets/sample-cccd-front.png" alt="Mặt trước">Mặt trước CCCD</button>
+                  <button class="doc-thumb ${P.docAsset === "back" ? "active" : ""}" onclick="P.docAsset='back';P.docZoom=1;P.docRot=0;render()"><img src="assets/sample-cccd-back.png" alt="Mặt sau">Mặt sau CCCD</button>
+                  <button class="doc-thumb ${P.docAsset === "face" ? "active" : ""}" onclick="P.docAsset='face';P.docZoom=1;P.docRot=0;render()"><img src="assets/sample-portrait.jpg" alt="Khuôn mặt">Ảnh khuôn mặt</button>
                 </div>
                 <div class="kv-grid">
                   <div class="kv-cell"><small>Mã phiên</small><div class="mono">${a.ekycSession}</div></div>
