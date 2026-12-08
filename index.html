@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ABC Bank — Nền tảng Mở tài khoản trực tuyến và Vận hành eKYC</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { background: var(--bg); color: var(--ink-1); }
+
+    /* Quiet Navigation: 64px, Logo + 2 links + 1 primary button */
+    .sc-nav {
+      height: 64px;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .sc-nav-in {
+      max-width: 1280px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .sc-nav-links { display: flex; align-items: center; gap: 24px; }
+    .sc-nav-link { font-size: 14px; font-weight: 400; color: var(--ink-2); }
+    .sc-nav-link:hover { color: var(--ink-1); }
+
+    /* Hero: 80px top rhythm, left-aligned display headline */
+    .sc-hero {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 80px 32px 0;
+    }
+    .sc-hero-copy { max-width: 720px; }
+    .sc-h1 {
+      font-size: 56px;
+      font-weight: 500;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      color: var(--ink-1);
+      margin: 0 0 20px;
+    }
+    .sc-sub {
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--ink-2);
+      max-width: 38rem;
+      margin: 0 0 32px;
+    }
+    .sc-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .sc-actions .btn { height: 48px; padding: 0 20px; font-size: 15px; border-radius: 10px; }
+
+    /* Live Dual-Surface Product Showcase Stage */
+    .stage-wrap {
+      max-width: 1280px;
+      margin: 56px auto 0;
+      padding: 0 32px;
+    }
+    .stage-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .seg-bar {
+      display: inline-flex;
+      background: var(--raised);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .seg-btn {
+      height: 32px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink-1);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stage-canvas {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      align-items: start;
+    }
+    .web-frame {
+      background: var(--surface);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-panel);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .win-bar {
+      height: 40px;
+      padding: 0 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .win-dots { display: flex; gap: 6px; }
+    .win-dots span { width: 10px; height: 10px; border-radius: 999px; background: rgba(17, 24, 39, 0.14); }
+    .win-url {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 4px 12px;
+    }
+    .web-frame iframe {
+      width: 100%;
+      height: 640px;
+      border: 0;
+      display: block;
+      background: var(--bg);
+      transition: opacity 200ms var(--ease);
+    }
+
+    .mob-frame {
+      background: var(--surface);
+      border: 8px solid #111827;
+      border-radius: 36px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      height: 680px;
+    }
+    .mob-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: var(--surface);
+      transition: opacity 200ms var(--ease);
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 360ms var(--ease), transform 360ms var(--ease);
+    }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    /* Live Figures Strip */
+    .figures-sec {
+      max-width: 1280px;
+      margin: 64px auto 0;
+      padding: 0 32px;
+    }
+    .figures-bar {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      box-shadow: var(--shadow-sm);
+    }
+    .fig-cell {
+      padding: 24px;
+      border-right: 1px solid var(--hairline);
+    }
+    .fig-cell:last-child { border-right: 0; }
+    .fig-label { font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
+    .fig-val { font-size: 32px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+    .fig-meta { font-size: 12px; color: var(--ink-3); }
+
+    /* Two-Channel Product Breakdown */
+    .channels-sec {
+      max-width: 1280px;
+      margin: 64px auto 0;
+      padding: 0 32px 80px;
+    }
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .sec-head h2 { font-size: 28px; font-weight: 500; letter-spacing: -0.015em; }
+    .channels-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .ch-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .ch-top { display: flex; align-items: center; justify-content: space-between; }
+    .ch-top h3 { font-size: 18px; font-weight: 500; }
+    .ch-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ch-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+    .ch-list .ico { margin-top: 3px; color: var(--accent); }
+
+    .sc-foot {
+      border-top: 1px solid var(--hairline);
+      padding: 24px 32px;
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+
+    @media (max-width: 1024px) {
+      .stage-canvas { grid-template-columns: 1fr; }
+      .mob-frame { max-width: 392px; margin: 0 auto; }
+      .figures-bar { grid-template-columns: repeat(2, 1fr); }
+      .fig-cell { border-bottom: 1px solid var(--hairline); }
+      .channels-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .sc-nav-in, .sc-hero, .stage-wrap, .figures-sec, .channels-sec { padding-left: 20px; padding-right: 20px; }
+      .sc-hero { padding-top: 48px; }
+      .sc-h1 { font-size: 36px; }
+      .sc-nav-link { display: none; }
+      .figures-bar { grid-template-columns: 1fr; }
+      .fig-cell { border-right: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="sc-nav">
+    <div class="sc-nav-in">
+      <a class="abc-logo" href="index.html">
+        <span class="abc-logo-mark">A</span>
+        <span class="abc-logo-word">ABC <span>Bank</span></span>
+      </a>
+      <nav class="sc-nav-links">
+        <a class="sc-nav-link" href="mobile.html">ABC Mobile</a>
+        <a class="sc-nav-link" href="website.html">Operations Portal</a>
+        <button class="btn btn-sm btn-ghost" id="scThemeBtn" onclick="ABC_THEME.toggle();syncScTheme()" aria-label="Đổi giao diện sáng tối"></button>
+        <a class="btn btn-sm btn-primary" href="mobile.html">Mở ứng dụng</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="sc-hero enter">
+    <div class="sc-hero-copy">
+      <h1 class="sc-h1">Mở tài khoản trực tuyến và vận hành thẩm định trên một nền tảng</h1>
+      <p class="sc-sub">Khách hàng định danh eKYC bằng CCCD gắn chip và nhận số tài khoản trong 10 phút trên ABC Mobile. Mọi hồ sơ ngoại lệ đồng bộ trực tiếp sang Operations Portal để kiểm soát viên xử lý theo SLA.</p>
+      <div class="sc-actions">
+        <a class="btn btn-primary" href="mobile.html">Trải nghiệm ABC Mobile</a>
+        <a class="btn btn-secondary" href="website.html">Mở Operations Portal</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage-wrap enter">
+    <div class="stage-toolbar">
+      <div class="seg-bar" role="tablist" aria-label="Chuyển màn hình Portal">
+        <button class="seg-btn active" onclick="setWeb('SCR-B01-01','portal.abcbank.vn/queue',this)">Hàng đợi thẩm định</button>
+        <button class="seg-btn" onclick="setWeb('SCR-B04-01','portal.abcbank.vn/dashboard',this)">Dashboard vận hành</button>
+        <button class="seg-btn" onclick="setWeb('SCR-B05-02','portal.abcbank.vn/rbac',this)">Phân quyền RBAC</button>
+      </div>
+      <div class="seg-bar" role="tablist" aria-label="Chuyển màn hình Mobile">
+        <button class="seg-btn active" onclick="setMob('bank_home',this)">Tài khoản và thẻ</button>
+        <button class="seg-btn" onclick="setMob('welcome',this)">Luồng mở tài khoản eKYC</button>
+      </div>
+    </div>
+
+    <div class="stage-canvas">
+      <div class="web-frame">
+        <div class="win-bar">
+          <div class="win-dots"><span></span><span></span><span></span></div>
+          <div class="win-url" id="winUrl">portal.abcbank.vn/queue</div>
+          <a href="website.html" target="_blank" style="font-size:12px;color:var(--ink-2);display:inline-flex;align-items:center;gap:4px;">Mở toàn màn hình <span class="ico" id="icoOpenWeb"></span></a>
+        </div>
+        <iframe id="webIframe" src="website.html?embed=1&screen=SCR-B01-01" title="Operations Portal"></iframe>
+      </div>
+
+      <div class="mob-frame">
+        <iframe id="mobIframe" src="mobile.html?embed=1&view=bank_home" title="ABC Mobile"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section class="figures-sec reveal">
+    <div class="figures-bar" id="liveStats"></div>
+  </section>
+
+  <section class="channels-sec reveal">
+    <div class="sec-head">
+      <h2>Hai giao diện, một luồng dữ liệu thống nhất</h2>
+      <button class="btn btn-sm btn-outline" onclick="if(confirm('Khôi phục dữ liệu mẫu ban đầu?')){ABC_DB.reset();renderStats();reloadFrames();}">Khôi phục dữ liệu mẫu</button>
+    </div>
+
+    <div class="channels-grid">
+      <article class="ch-card">
+        <div class="ch-top">
+          <h3>ABC Mobile</h3>
+          <span class="status-tag"><span class="s-dot ok"></span><span class="mono">390×844</span></span>
+        </div>
+        <ul class="ch-list" id="mobBullets"></ul>
+        <div style="margin-top:auto;padding-top:8px;">
+          <a class="btn btn-secondary" href="mobile.html">Mở ABC Mobile</a>
+        </div>
+      </article>
+
+      <article class="ch-card">
+        <div class="ch-top">
+          <h3>Operations Portal</h3>
+          <span class="status-tag"><span class="s-dot accent"></span><span class="mono">1440×900</span></span>
+        </div>
+        <ul class="ch-list" id="webBullets"></ul>
+        <div style="margin-top:auto;padding-top:8px;">
+          <a class="btn btn-secondary" href="website.html">Mở Operations Portal</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer class="sc-foot">
+    <span>Ngân hàng TMCP ABC · Hệ thống Mở tài khoản thanh toán trực tuyến</span>
+    <span>Dữ liệu giữa Mobile và Portal đồng bộ trực tiếp trên trình duyệt</span>
+  </footer>
+
+  <script src="icons.js"></script>
+  <script src="app-db.js"></script>
+  <script>
+    document.getElementById("icoOpenWeb").innerHTML = icon("arrowUpRight", 14);
+    function syncScTheme() {
+      const b = document.getElementById("scThemeBtn");
+      if (b) b.innerHTML = icon(ABC_THEME.get() === "dark" ? "sun" : "moon", 16);
+    }
+    syncScTheme();
+
+    const mobPoints = [
+      "Đăng ký 5 bước: xác thực OTP 120 giây, chụp 2 mặt CCCD và quay khuôn mặt Liveness 3 hướng",
+      "Tự động cấp số tài khoản thanh toán hoặc chuyển thẩm định khi phát hiện khác biệt CIF",
+      "Theo dõi tiến trình hồ sơ, nhận thông báo, gửi bổ sung hoặc hủy hồ sơ ngay trên ứng dụng",
+      "Kích hoạt mật khẩu, quản lý thẻ thanh toán, chuyển khoản 24/7 và tạo mã VietQR",
+    ];
+    const webPoints = [
+      "Hàng đợi thẩm định theo SLA 4 giờ làm việc, nhận xử lý và đối chiếu bảng CIF hiện hữu",
+      "Phê duyệt theo điều kiện BR-21, từ chối theo mã R01–R09, yêu cầu bổ sung và chuyển cấp 2",
+      "Đối soát hồ sơ chờ Core Banking bằng Request ID, tra cứu đa điều kiện và xuất file CSV",
+      "Dashboard vận hành, quản trị người dùng, ma trận phân quyền RBAC có cảnh báo SoD và Audit Log",
+    ];
+
+    document.getElementById("mobBullets").innerHTML = mobPoints.map(t => `<li><span class="ico">${icon("check", 16)}</span><span>${t}</span></li>`).join("");
+    document.getElementById("webBullets").innerHTML = webPoints.map(t => `<li><span class="ico">${icon("check", 16)}</span><span>${t}</span></li>`).join("");
+
+    function swapIframe(el, nextSrc) {
+      el.style.opacity = "0";
+      setTimeout(() => {
+        el.onload = () => { el.style.opacity = "1"; };
+        el.src = nextSrc;
+      }, 150);
+    }
+
+    function setWeb(screen, url, btn) {
+      btn.parentElement.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("winUrl").textContent = url;
+      swapIframe(document.getElementById("webIframe"), `website.html?embed=1&screen=${screen}`);
+    }
+
+    function setMob(view, btn) {
+      btn.parentElement.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      swapIframe(document.getElementById("mobIframe"), `mobile.html?embed=1&view=${view}`);
+    }
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          en.target.classList.add("in");
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+    function reloadFrames() {
+      const w = document.getElementById("webIframe");
+      const m = document.getElementById("mobIframe");
+      w.src = w.src;
+      m.src = m.src;
+    }
+
+    function renderStats() {
+      const db = ABC_DB.load();
+      const apps = db.applications;
+      const pending = apps.filter(a => ["UNDER_REVIEW", "NEED_MORE_INFO", "PENDING_CORE_CONFIRMATION"].includes(a.status)).length;
+      const done = apps.filter(a => a.status === "COMPLETED").length;
+      const active = apps.filter(a => a.activated).length;
+      document.getElementById("liveStats").innerHTML = [
+        ["Tổng hồ sơ", apps.length, "Lưu trữ và đồng bộ trực tiếp"],
+        ["Đang thẩm định", pending, "Hàng đợi SLA và chờ bổ sung"],
+        ["Tài khoản đã mở", done, `${apps.length ? Math.round((done / apps.length) * 100) : 0}% tổng hồ sơ tiếp nhận`],
+        ["Đang hoạt động", active, "Đã kích hoạt trên ABC Mobile"],
+      ].map(([lbl, val, meta]) => `
+        <div class="fig-cell">
+          <div class="fig-label">${lbl}</div>
+          <div class="fig-val">${val}</div>
+          <div class="fig-meta">${meta}</div>
+        </div>`).join("");
+    }
+
+    window.addEventListener("storage", renderStats);
+    renderStats();
+  </script>
+</body>
+</html>

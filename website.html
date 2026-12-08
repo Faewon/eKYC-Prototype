@@ -1,0 +1,1510 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Operations Portal — Ngân hàng ABC</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { background: var(--bg); min-height: 100vh; }
+
+    /* Top bar: 56px quiet chrome */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 40;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 16px; }
+    .topbar-sep { width: 1px; height: 20px; background: var(--hairline-strong); }
+    .topbar-name { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+    .topbar-right { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ink-2); }
+    .clock-text { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); }
+    .role-select {
+      height: 32px;
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-tag);
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-1);
+      background: var(--surface);
+    }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--r-tag);
+      background: var(--raised);
+      color: var(--ink-1);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Sidebar: 248px quiet light neutral, 36px rows, 4px gap, 24px above / 8px below group labels */
+    .sidebar {
+      position: fixed;
+      top: 56px; left: 0; bottom: 0;
+      width: 248px;
+      background: var(--surface);
+      border-right: 1px solid var(--hairline);
+      padding: 16px 12px 24px;
+      overflow-y: auto;
+      z-index: 30;
+    }
+    .sb-grp {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-3);
+      padding: 24px 12px 8px;
+    }
+    .sb-grp:first-child { padding-top: 4px; }
+    .sb-list { display: flex; flex-direction: column; gap: 4px; }
+    .sb-btn {
+      width: 100%;
+      height: 36px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      text-align: left;
+      padding: 0 12px;
+      border-radius: var(--r-ctrl);
+      font-size: 14px;
+      font-weight: 400;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .sb-btn-left { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+    .sb-btn:hover { background: var(--bg); color: var(--ink-1); }
+    .sb-btn.active {
+      background: var(--raised);
+      color: var(--ink-1);
+      font-weight: 500;
+    }
+    .sb-btn.active .ico { color: var(--accent); }
+    .sb-count { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); }
+    .sb-count.alert-num { color: var(--err); font-weight: 500; }
+
+    /* Main content: fluid up to 1440px, 24px-32px padding */
+    .main {
+      margin-left: 248px;
+      padding: 80px 32px 48px;
+      max-width: 1440px;
+    }
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .breadcrumb { font-size: 12px; color: var(--ink-3); margin-bottom: 4px; }
+    .page-head h1 { font-size: 28px; font-weight: 500; line-height: 1.15; letter-spacing: -0.015em; }
+    .page-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Cards & Tables */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-flush { padding: 0; overflow: hidden; }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card-head h2 { font-size: 15px; font-weight: 500; }
+
+    .filter-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+    .f-item { display: flex; flex-direction: column; gap: 6px; min-width: 160px; }
+    .f-item label { font-size: 12px; font-weight: 500; color: var(--ink-2); }
+    .f-item .input, .f-item .select { height: 36px; font-size: 13px; }
+
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th {
+      text-align: left;
+      background: var(--bg);
+      color: var(--ink-3);
+      font-weight: 500;
+      font-size: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--hairline);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--hairline);
+      vertical-align: middle;
+      color: var(--ink-1);
+    }
+    tbody tr { transition: background-color 120ms var(--ease); }
+    tbody tr:hover { background: var(--bg); }
+    tbody tr:last-child td { border-bottom: 0; }
+
+    /* Stat Cards: 4 compact cards, numbers only */
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
+    .kpi-num { font-size: 28px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+    .kpi-meta { font-size: 12px; color: var(--ink-3); }
+
+    /* Asymmetric 2/3 Chart + 1/3 Ranked List */
+    .dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start; }
+    .detail-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: start; }
+
+    .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+    .kv-cell small { display: block; font-size: 12px; color: var(--ink-3); margin-bottom: 4px; }
+    .kv-cell div { font-size: 14px; font-weight: 500; color: var(--ink-1); }
+
+    /* Chart: muted grid, one accent on leading series */
+    .chart-rows { display: flex; flex-direction: column; gap: 12px; }
+    .bar-row { display: grid; grid-template-columns: 180px 1fr 40px; align-items: center; gap: 12px; font-size: 13px; }
+    .bar-track { height: 12px; background: var(--raised); border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; background: #9CA3AF; border-radius: 4px; transform-origin: left center; animation: barGrow 420ms var(--ease) both; }
+    .bar-fill.lead { background: var(--accent); }
+    .bar-val { font-family: var(--font-mono); font-size: 13px; text-align: right; color: var(--ink-1); font-weight: 500; }
+
+    .rank-list { display: flex; flex-direction: column; }
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 13px;
+    }
+    .rank-row:last-child { border-bottom: 0; }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      padding: 20px;
+    }
+    .modal {
+      width: 540px;
+      max-width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: var(--r-card);
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-md);
+    }
+    .modal-head { padding: 16px 24px; border-bottom: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; }
+    .modal-head h3 { font-size: 16px; font-weight: 500; }
+    .modal-body { padding: 20px 24px; }
+    .modal-foot { padding: 16px 24px; border-top: 1px solid var(--hairline); display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* Mobile drawer button & backdrop */
+    .menu-btn {
+      display: none;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--r-tag);
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      color: var(--ink-1);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .drawer-bg {
+      display: none;
+      position: fixed;
+      inset: 56px 0 0 0;
+      background: rgba(17, 24, 39, 0.36);
+      z-index: 28;
+    }
+    .drawer-bg.open { display: block; animation: fadeIn 180ms var(--ease) both; }
+
+    /* Trend SVG Line Chart */
+    .trend-wrap { position: relative; width: 100%; }
+    .trend-svg { width: 100%; height: 240px; display: block; overflow: visible; }
+    .trend-path {
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 900;
+      stroke-dashoffset: 0;
+      animation: drawLine 650ms var(--ease) both;
+    }
+    @keyframes drawLine { from { stroke-dashoffset: 900; } to { stroke-dashoffset: 0; } }
+    .trend-dot { cursor: pointer; transition: transform 140ms var(--ease); transform-box: fill-box; transform-origin: center; }
+    .trend-dot:hover { transform: scale(1.45); }
+    .trend-tip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--ink-1);
+      color: #FFFFFF;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      white-space: nowrap;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translate(-50%, -115%);
+      transition: opacity 140ms var(--ease);
+      z-index: 10;
+    }
+    .trend-tip.show { opacity: 1; }
+    .trend-legend { display: flex; gap: 16px; font-size: 12px; color: var(--ink-2); }
+    .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .leg-swatch { width: 10px; height: 2px; border-radius: 2px; display: inline-block; }
+
+    /* Command Palette (Ctrl+K / Cmd+K) */
+    .cmd-trigger {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--r-tag);
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg);
+      color: var(--ink-3);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .cmd-trigger:hover { border-color: var(--accent); color: var(--ink-1); }
+    .cmd-box {
+      width: 560px;
+      max-width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-card);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .cmd-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .cmd-input-row input {
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--ink-1);
+      font-size: 14px;
+      width: 100%;
+    }
+    .cmd-list { max-height: 340px; overflow-y: auto; padding: 8px; }
+    .cmd-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--ink-1);
+      padding: 9px 12px;
+      border-radius: var(--r-ctrl);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      font-size: 13px;
+      text-align: left;
+    }
+    .cmd-item:hover { background: var(--raised); }
+
+    /* Right Slide-over Quick Drawer */
+    .slide-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.38);
+      z-index: 70;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .slide-panel {
+      width: 440px;
+      max-width: 100%;
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--hairline-strong);
+      display: flex;
+      flex-direction: column;
+      animation: slideInRight 240ms var(--ease) both;
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    .slide-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .slide-body { flex: 1; overflow-y: auto; padding: 20px; }
+    .slide-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    /* Inline Document Inspector & Bulk Bar */
+    .doc-stage {
+      height: 176px;
+      background: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .doc-card-mock {
+      width: 248px;
+      height: 148px;
+      border-radius: 10px;
+      background: #E8F0FA;
+      border: 1.5px solid #0B4F8F;
+      padding: 12px;
+      color: #111827;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 180ms var(--ease), filter 180ms var(--ease);
+    }
+    .bulk-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--accent-tint);
+      border-bottom: 1px solid var(--hairline);
+      font-size: 13px;
+    }
+    .risk-meter { height: 8px; border-radius: 4px; background: var(--raised); overflow: hidden; margin: 10px 0 14px; }
+    .risk-meter-fill { height: 100%; border-radius: 4px; }
+
+    /* Embedded showcase mode */
+    body.embedded .topbar { padding: 0 16px; }
+    body.embedded .topbar-ext { display: none; }
+    body.embedded .sidebar { width: 212px; }
+    body.embedded .main { margin-left: 212px; padding: 72px 20px 28px; }
+
+    @media (max-width: 1120px) {
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+      .dash-grid, .detail-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 820px) {
+      .menu-btn { display: inline-flex; }
+      .clock-text { display: none; }
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 240ms var(--ease);
+        box-shadow: var(--shadow-md);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; padding: 72px 16px 40px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" onclick="toggleDrawer()" aria-label="Mở menu"></button>
+      <a class="abc-logo" href="index.html"><span class="abc-logo-mark">A</span><span class="abc-logo-word">ABC <span>Bank</span></span></a>
+      <span class="topbar-sep"></span>
+      <span class="topbar-name">Operations Portal</span>
+    </div>
+    <div class="topbar-right">
+      <button class="cmd-trigger" onclick="openCmd()" aria-label="Tìm nhanh">
+        <span class="ico" id="icoCmdSearch"></span><span>Tìm nhanh</span><span class="kbd">Ctrl K</span>
+      </button>
+      <button class="btn btn-sm btn-ghost" id="themeBtn" onclick="ABC_THEME.toggle();syncThemeBtn()" aria-label="Đổi giao diện sáng tối"></button>
+      <a class="btn btn-sm btn-ghost topbar-ext" href="mobile.html" target="_blank">ABC Mobile <span class="ico" id="icoMobExt"></span></a>
+      <span class="clock-text" id="clock"></span>
+      <select class="role-select" onchange="P.actor=this.value;render()" aria-label="Người dùng vận hành">
+        <option value="Trần Thị Bình">Trần Thị Bình · Vận hành</option>
+        <option value="Lê Văn Cường">Lê Văn Cường · Kiểm soát viên</option>
+        <option value="Ngô Quang Huy">Ngô Quang Huy · Quản trị</option>
+      </select>
+      <span class="avatar" id="av">TB</span>
+    </div>
+  </header>
+
+  <div class="drawer-bg" id="drawerBg" onclick="closeDrawer()"></div>
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main" id="main"></main>
+  <div id="modalRoot"></div>
+  <div id="drawerRoot"></div>
+  <div id="cmdRoot"></div>
+  <div class="toast" id="toast"></div>
+
+  <script src="icons.js"></script>
+  <script src="app-db.js"></script>
+  <script>
+    const qParams = new URLSearchParams(location.search);
+    if (qParams.get("embed") === "1") document.body.classList.add("embedded");
+    document.getElementById("icoMobExt").innerHTML = icon("arrowUpRight", 14);
+    document.getElementById("menuBtn").innerHTML = icon("menu", 16);
+    document.getElementById("icoCmdSearch").innerHTML = icon("search", 14);
+    function syncThemeBtn() {
+      const b = document.getElementById("themeBtn");
+      if (b) b.innerHTML = icon(ABC_THEME.get() === "dark" ? "sun" : "moon", 16);
+    }
+    syncThemeBtn();
+
+    function toggleDrawer() {
+      const sb = document.getElementById("sidebar");
+      const bg = document.getElementById("drawerBg");
+      const open = sb.classList.toggle("open");
+      bg.classList.toggle("open", open);
+    }
+    function closeDrawer() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("drawerBg").classList.remove("open");
+    }
+
+    const P = {
+      screen: qParams.get("screen") || "SCR-B01-01",
+      shouldAnim: true,
+      actor: "Trần Thị Bình",
+      selectedId: null,
+      quickId: null,
+      cmdOpen: false,
+      cmdQuery: "",
+      unmask: false,
+      modal: null,
+      qQueue: "ALL",
+      qFilter: "",
+      qMine: false,
+      sQuery: "",
+      sStatus: "ALL",
+      catTab: "Lý do từ chối",
+      bulkIds: [],
+      docZoom: 1,
+      docRot: 0,
+      docHiContrast: false,
+      lastAppCount: ABC_DB.load().applications.length,
+      chartTbl: {},
+    };
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._pt);
+      window._pt = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    function mask(s, keep = 3) {
+      if (!s) return "—";
+      if (P.unmask) return s;
+      return "*".repeat(Math.max(0, s.length - keep)) + s.slice(-keep);
+    }
+
+    function statusTag(st) {
+      const m = {
+        COMPLETED: ["ok", "Hoàn tất"],
+        UNDER_REVIEW: ["warn", "Đang kiểm tra"],
+        NEED_MORE_INFO: ["warn", "Chờ bổ sung"],
+        PENDING_CORE_CONFIRMATION: ["err", "Chờ Core"],
+        REJECTED: ["err", "Từ chối"],
+        CANCELLED: ["", "Đã hủy"],
+        DRAFT: ["accent", "Nháp"],
+      };
+      const [dot, txt] = m[st] || ["", st];
+      return `<span class="status-tag"><span class="s-dot ${dot}"></span>${txt}</span>`;
+    }
+
+    function slaTag(txt, type) {
+      const cls = type === "over" ? "err" : type === "warn" ? "warn" : type === "ok" ? "ok" : "";
+      return `<span class="tag-chip ${cls} mono">${txt || "Trong hạn"}</span>`;
+    }
+
+    function go(scr, id = null) {
+      closeDrawer();
+      P.shouldAnim = (scr !== P.screen || id !== P.selectedId);
+      P.screen = scr;
+      if (id) P.selectedId = id;
+      P.modal = null;
+      if (qParams.get("embed") !== "1") history.replaceState(null, "", "#" + scr);
+      render();
+      P.shouldAnim = false;
+    }
+
+    function tweenInts(selector) {
+      document.querySelectorAll(selector).forEach(el => {
+        const target = parseInt(el.dataset.count, 10);
+        if (isNaN(target) || target === 0) return;
+        const start = performance.now();
+        const dur = 380;
+        const ease = t => 1 - Math.pow(1 - t, 3);
+        function tick(now) {
+          const p = Math.min(1, (now - start) / dur);
+          el.textContent = String(Math.round(target * ease(p)));
+          if (p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+
+    function exportCsv(filename, headers, rows) {
+      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csv = [headers.map(esc).join(","), ...rows.map(r => r.map(esc).join(","))].join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      toast(`Đã tải xuống ${filename}`);
+    }
+
+    function trendLineChart(id, series) {
+      const asTbl = !!P.chartTbl[id];
+      const toggle = `<button class="btn btn-sm btn-ghost" onclick="P.chartTbl['${id}']=!P.chartTbl['${id}'];render()">${asTbl ? "Xem biểu đồ" : "Xem dạng bảng"}</button>`;
+      if (asTbl) {
+        return `<div class="tbl-wrap"><table><thead><tr><th>Ngày</th><th style="text-align:right">Tiếp nhận</th><th style="text-align:right">Hoàn tất</th></tr></thead><tbody>${series.map(d => `<tr><td class="mono">${d.day}</td><td style="text-align:right" class="mono">${d.total}</td><td style="text-align:right" class="mono" style="color:var(--accent)">${d.done}</td></tr>`).join("")}</tbody></table></div><div style="margin-top:12px;">${toggle}</div>`;
+      }
+      const W = 620, H = 220, padL = 32, padR = 16, padT = 16, padB = 30;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const maxVal = Math.max(...series.map(d => d.total), 10);
+      const yMax = Math.ceil(maxVal / 5) * 5;
+      const x = i => padL + (i / (series.length - 1)) * plotW;
+      const y = v => padT + plotH - (v / yMax) * plotH;
+
+      const ptsTotal = series.map((d, i) => `${x(i).toFixed(1)},${y(d.total).toFixed(1)}`).join(" ");
+      const ptsDone = series.map((d, i) => `${x(i).toFixed(1)},${y(d.done).toFixed(1)}`).join(" ");
+      const areaDone = `M ${x(0).toFixed(1)},${(padT + plotH).toFixed(1)} L ${ptsDone.replace(/ /g, " L ")} L ${x(series.length - 1).toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+
+      const yTicks = [0, Math.round(yMax / 2), yMax];
+      const gridLines = yTicks.map(t => `
+        <line x1="${padL}" y1="${y(t)}" x2="${W - padR}" y2="${y(t)}" stroke="rgba(17,24,39,0.07)" stroke-width="1"/>
+        <text x="${padL - 8}" y="${y(t) + 4}" text-anchor="end" fill="#6B7487" font-size="11" font-family="JetBrains Mono, monospace">${t}</text>
+      `).join("");
+
+      const xLabels = series.map((d, i) => `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" fill="#6B7487" font-size="11" font-family="JetBrains Mono, monospace">${d.day}</text>`).join("");
+
+      const dots = series.map((d, i) => `
+        <circle class="trend-dot" cx="${x(i)}" cy="${y(d.total)}" r="3.5" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1.8"
+          onmouseenter="showTrendTip(event,'${d.day}','Tiếp nhận: ${d.total} · Hoàn tất: ${d.done}')" onmouseleave="hideTrendTip()"/>
+        <circle class="trend-dot" cx="${x(i)}" cy="${y(d.done)}" r="4" fill="#FFFFFF" stroke="#0B4F8F" stroke-width="2"
+          onmouseenter="showTrendTip(event,'${d.day}','Tiếp nhận: ${d.total} · Hoàn tất: ${d.done}')" onmouseleave="hideTrendTip()"/>
+      `).join("");
+
+      return `
+        <div class="trend-wrap" id="trendWrap">
+          <div class="trend-tip" id="trendTip"></div>
+          <svg class="trend-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="doneFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0B4F8F" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#0B4F8F" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            ${gridLines}
+            <path d="${areaDone}" fill="url(#doneFill)"/>
+            <polyline class="trend-path" points="${ptsTotal}" stroke="#9CA3AF"/>
+            <polyline class="trend-path" points="${ptsDone}" stroke="#0B4F8F"/>
+            ${dots}
+            ${xLabels}
+          </svg>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:12px;">
+          <div class="trend-legend">
+            <span class="leg-item"><span class="leg-swatch" style="background:#0B4F8F"></span>Mở TK thành công</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:#9CA3AF"></span>Tổng tiếp nhận</span>
+          </div>
+          ${toggle}
+        </div>`;
+    }
+
+    function showTrendTip(e, day, text) {
+      const wrap = document.getElementById("trendWrap");
+      const tip = document.getElementById("trendTip");
+      if (!wrap || !tip) return;
+      const r = wrap.getBoundingClientRect();
+      tip.innerHTML = `<span class="mono">${day}</span> · ${text}`;
+      tip.style.left = (e.clientX - r.left) + "px";
+      tip.style.top = (e.clientY - r.top - 8) + "px";
+      tip.classList.add("show");
+    }
+    function hideTrendTip() {
+      const tip = document.getElementById("trendTip");
+      if (tip) tip.classList.remove("show");
+    }
+
+    function barChart(id, rows, leadIdx = 0) {
+      const max = Math.max(...rows.map(r => r[1]), 1);
+      const asTbl = !!P.chartTbl[id];
+      const toggle = `<button class="btn btn-sm btn-ghost" onclick="P.chartTbl['${id}']=!P.chartTbl['${id}'];render()">${asTbl ? "Xem biểu đồ" : "Xem dạng bảng"}</button>`;
+      if (asTbl) {
+        return `<div class="tbl-wrap"><table><thead><tr><th>Hạng mục</th><th style="text-align:right">Số lượng</th></tr></thead><tbody>${rows.map(([k, v]) => `<tr><td>${k}</td><td style="text-align:right" class="mono">${v}</td></tr>`).join("")}</tbody></table></div><div style="margin-top:12px;">${toggle}</div>`;
+      }
+      return `<div class="chart-rows">${rows.map(([k, v], i) => `<div class="bar-row"><span style="color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${k}</span><div class="bar-track"><div class="bar-fill ${i === leadIdx ? "lead" : ""}" style="width:${Math.round((v / max) * 100)}%;animation-delay:${Math.min(i * 45, 225)}ms"></div></div><span class="bar-val">${v}</span></div>`).join("")}</div><div style="margin-top:12px;">${toggle}</div>`;
+    }
+
+    function renderSidebar(db) {
+      const qCount = db.applications.filter(a => a.status === "UNDER_REVIEW" || a.status === "NEED_MORE_INFO").length;
+      const coreCount = db.applications.filter(a => a.status === "PENDING_CORE_CONFIRMATION").length;
+      document.getElementById("av").textContent = P.actor.split(" ").slice(-2).map(w => w[0]).join("");
+
+      const nav = [
+        { grp: "Xử lý hồ sơ", items: [
+          ["SCR-B01-01", "Hàng đợi hồ sơ", "inbox", qCount ? `<span class="sb-count">${qCount}</span>` : ""],
+          ["SCR-B02-08", "Chờ Core Banking", "refresh", coreCount ? `<span class="sb-count alert-num">${coreCount}</span>` : ""],
+          ["SCR-B03-01", "Tra cứu hồ sơ", "search", ""],
+        ]},
+        { grp: "Báo cáo", items: [
+          ["SCR-B04-01", "Dashboard", "barChart", ""],
+          ["SCR-B04-02", "Báo cáo vận hành", "fileText", ""],
+          ["SCR-B04-03", "KPI kênh số", "activity", ""],
+        ]},
+        { grp: "Quản trị", items: [
+          ["SCR-B05-01", "Người dùng", "users", ""],
+          ["SCR-B05-02", "Vai trò và phân quyền", "lock", ""],
+          ["SCR-B05-03", "Tham số nghiệp vụ", "sliders", ""],
+          ["SCR-B05-04", "Danh mục", "layers", ""],
+          ["SCR-B05-07", "Luật phân luồng", "gitBranch", ""],
+          ["SCR-B05-05", "Audit Log", "shieldCheck", ""],
+          ["SCR-B05-06", "Nhật ký tích hợp", "terminal", ""],
+        ]},
+      ];
+
+      document.getElementById("sidebar").innerHTML = nav.map(g => `
+        <div class="sb-grp">${g.grp}</div>
+        <div class="sb-list">
+          ${g.items.map(([c, lbl, ic, cnt]) => `
+            <button class="sb-btn ${(P.screen === c || (c === "SCR-B01-01" && P.screen === "SCR-B01-02")) ? "active" : ""}" onclick="go('${c}')">
+              <span class="sb-btn-left"><span class="ico">${icon(ic, 16)}</span><span>${lbl}</span></span>${cnt}
+            </button>`).join("")}
+        </div>
+      `).join("");
+    }
+
+    function renderMain(db) {
+      const s = P.screen;
+
+      if (s === "SCR-B01-01") {
+        const list = db.applications.filter(a => {
+          if (!["UNDER_REVIEW", "NEED_MORE_INFO"].includes(a.status)) return false;
+          if (P.qQueue !== "ALL" && a.queue !== P.qQueue) return false;
+          if (P.qMine && a.owner !== P.actor) return false;
+          if (P.qFilter && !(`${a.id} ${a.fullName} ${a.phone}`.toLowerCase().includes(P.qFilter.toLowerCase()))) return false;
+          return true;
+        });
+        return `
+          <div class="page-head">
+            <div><div class="breadcrumb">Xử lý hồ sơ</div><h1>Hàng đợi thẩm định</h1></div>
+            <div class="page-actions"><button class="btn btn-sm btn-outline" onclick="render();toast('Đã đồng bộ dữ liệu')">${icon("refresh", 14)}Làm mới</button></div>
+          </div>
+          <div class="card">
+            <div class="filter-bar">
+              <div class="f-item"><label>Hàng đợi</label>
+                <select class="select" onchange="P.qQueue=this.value;render()">
+                  <option value="ALL">Tất cả hàng đợi</option>
+                  <option ${P.qQueue === "KYC – Định danh" ? "selected" : ""}>KYC – Định danh</option>
+                  <option ${P.qQueue === "AML / Rủi ro" ? "selected" : ""}>AML / Rủi ro</option>
+                  <option ${P.qQueue === "Vận hành" ? "selected" : ""}>Vận hành</option>
+                  <option ${P.qQueue === "Phê duyệt cấp 2" ? "selected" : ""}>Phê duyệt cấp 2</option>
+                </select>
+              </div>
+              <div class="f-item" style="flex:1;min-width:220px;"><label>Tìm kiếm</label><input class="input" value="${P.qFilter}" placeholder="Mã hồ sơ, họ tên hoặc SĐT" oninput="P.qFilter=this.value;render()"></div>
+              <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;height:36px;cursor:pointer;color:var(--ink-2);"><input type="checkbox" ${P.qMine ? "checked" : ""} onchange="P.qMine=this.checked;render()">Chỉ hồ sơ của tôi</label>
+            </div>
+          </div>
+          <div class="card card-flush">
+            ${P.bulkIds.length ? `
+              <div class="bulk-bar enter">
+                <span>Đã chọn <b class="mono">${P.bulkIds.length}</b> hồ sơ</span>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-sm btn-primary" onclick="doBulk('claim')">Nhận xử lý hàng loạt</button>
+                  <button class="btn btn-sm btn-outline" onclick="doBulk('escalate')">Chuyển AML / Cấp 2</button>
+                  <button class="btn btn-sm btn-ghost" onclick="P.bulkIds=[];render()">Bỏ chọn</button>
+                </div>
+              </div>` : ""}
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th style="width:36px;"><input type="checkbox" ${list.length && P.bulkIds.length === list.length ? "checked" : ""} onchange="P.bulkIds=this.checked?${JSON.stringify(list.map(x => x.id)).replace(/"/g, "'")}:[];render()" aria-label="Chọn tất cả"></th><th>Mã hồ sơ</th><th>Khách hàng</th><th>Lý do ngoại lệ</th><th>Hàng đợi</th><th>Phụ trách</th><th>SLA</th><th>Trạng thái</th><th style="text-align:right">Thao tác</th></tr></thead>
+                <tbody>
+                  ${list.length ? list.map(a => `
+                    <tr>
+                      <td><input type="checkbox" ${P.bulkIds.includes(a.id) ? "checked" : ""} onchange="toggleBulk('${a.id}',this.checked)" aria-label="Chọn ${a.id}"></td>
+                      <td><a href="#" class="mono" style="font-weight:500;" onclick="event.preventDefault();go('SCR-B01-02','${a.id}')">${a.id}</a></td>
+                      <td><div style="font-weight:500;">${a.fullName || "Chưa cập nhật"}</div><div class="mono" style="font-size:12px;color:var(--ink-3)">${mask(a.cccd)}</div></td>
+                      <td style="color:var(--ink-2)">${a.reason || "Kiểm tra thủ công"}</td>
+                      <td>${a.queue}${a.tier2 ? ` <span class="tag-chip warn">Cấp 2</span>` : ""}</td>
+                      <td style="color:${a.owner && a.owner !== "Chưa nhận" ? "var(--ink-1)" : "var(--ink-3)"}">${a.owner && a.owner !== "Chưa nhận" ? a.owner : "Chưa nhận"}</td>
+                      <td>${slaTag(a.slaText, a.slaType)}</td>
+                      <td>${statusTag(a.status)}</td>
+                      <td style="text-align:right;white-space:nowrap;">
+                        ${(!a.owner || a.owner === "Chưa nhận") ? `<button class="btn btn-sm btn-outline" onclick="ABC_DB.portalAction('${a.id}',P.actor,'claim');toast('Đã nhận hồ sơ');render()">Nhận</button> ` : ""}
+                        <button class="btn btn-sm btn-outline" onclick="openQuick('${a.id}')">Xem nhanh</button>
+                        <button class="btn btn-sm btn-primary" onclick="go('SCR-B01-02','${a.id}')">Xử lý</button>
+                      </td>
+                    </tr>`).join("") : `<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--ink-3)">Không có hồ sơ chờ xử lý</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+
+      if (s === "SCR-B01-02") {
+        const a = db.applications.find(x => x.id === P.selectedId) || db.applications[0];
+        if (!a) return `<div class="card">Không tìm thấy hồ sơ</div>`;
+        P.selectedId = a.id;
+        const cifRec = db.cifs.find(c => c.cif === a.cif || (a.cccd && c.cccd === a.cccd));
+        const canAct = ["UNDER_REVIEW", "NEED_MORE_INFO"].includes(a.status);
+        const risk = ABC_DB.computeRisk(a, db);
+        return `
+          <div class="page-head">
+            <div><div class="breadcrumb"><a href="#" onclick="event.preventDefault();go('SCR-B01-01')">Hàng đợi thẩm định</a> / Chi tiết hồ sơ</div><h1 class="mono">${a.id}</h1></div>
+            <div class="page-actions">
+              ${canAct ? `
+                <button class="btn btn-sm btn-primary" onclick="P.modal='approve';render()">Phê duyệt <span class="kbd" style="background:rgba(255,255,255,0.18);color:inherit;border-color:transparent;">A</span></button>
+                <button class="btn btn-sm btn-outline" onclick="P.modal='supplement';render()">Bổ sung <span class="kbd">S</span></button>
+                <button class="btn btn-sm btn-outline" onclick="P.modal='escalate';render()">Chuyển đơn vị</button>
+                <button class="btn btn-sm btn-outline" onclick="P.modal='editInfo';render()">Điều chỉnh</button>
+                <button class="btn btn-sm btn-danger-outline" onclick="P.modal='reject';render()">Từ chối <span class="kbd">R</span></button>` : ""}
+              <button class="btn btn-sm btn-ghost" onclick="P.unmask=!P.unmask;render()">${icon(P.unmask ? "eyeOff" : "eye", 15)}${P.unmask ? "Che PII" : "Hiện PII"} <span class="kbd">P</span></button>
+            </div>
+          </div>
+          <div class="card" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:12px 20px;">
+            ${statusTag(a.status)}
+            <span style="font-size:13px;color:var(--ink-2)">Hàng đợi: <span style="color:var(--ink-1);font-weight:500;">${a.queue || "—"}</span></span>
+            <span style="font-size:13px;color:var(--ink-2)">Phụ trách: <span style="color:var(--ink-1);font-weight:500;">${a.owner || "Chưa nhận"}</span></span>
+            ${slaTag(a.slaText, a.slaType)}
+            ${a.accountNumber ? `<span class="tag-chip ok mono">STK ${a.accountNumber}</span>` : ""}
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="card">
+                <div class="card-head"><h2>Thông tin khách hàng</h2><span style="font-size:12px;color:var(--ink-3)">${P.unmask ? "Hiển thị đầy đủ" : "Dữ liệu nhạy cảm đã che"}</span></div>
+                <div class="kv-grid">
+                  <div class="kv-cell"><small>Họ và tên</small><div>${a.fullName || "—"}</div></div>
+                  <div class="kv-cell"><small>Ngày sinh</small><div class="mono">${a.dob || "—"}</div></div>
+                  <div class="kv-cell"><small>Số CCCD</small><div class="mono">${mask(a.cccd)}</div></div>
+                  <div class="kv-cell"><small>Số điện thoại</small><div class="mono">${mask(a.phone)}</div></div>
+                  <div class="kv-cell"><small>Địa chỉ thường trú</small><div>${a.permAddress || "—"}</div></div>
+                  <div class="kv-cell"><small>Địa chỉ liên hệ</small><div>${a.contactAddress || "—"}</div></div>
+                  <div class="kv-cell"><small>Email</small><div>${a.email || "—"}</div></div>
+                  <div class="kv-cell"><small>Nghề nghiệp</small><div>${a.job || "—"}</div></div>
+                  <div class="kv-cell"><small>Đơn vị công tác</small><div>${a.company || "—"}</div></div>
+                  <div class="kv-cell"><small>Mục đích mở tài khoản</small><div>${a.purpose || "—"}</div></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-head">
+                  <h2>Trình soi chứng từ eKYC</h2>
+                  <div style="display:flex;gap:4px;">
+                    <button class="btn btn-sm btn-outline" onclick="P.docZoom=Math.min(1.5,+(P.docZoom+0.15).toFixed(2));render()" aria-label="Phóng to">${icon("zoomIn", 14)}</button>
+                    <button class="btn btn-sm btn-outline" onclick="P.docZoom=Math.max(0.85,+(P.docZoom-0.15).toFixed(2));render()" aria-label="Thu nhỏ">${icon("zoomOut", 14)}</button>
+                    <button class="btn btn-sm btn-outline" onclick="P.docRot=(P.docRot+90)%360;render()" aria-label="Xoay 90 độ">${icon("rotateCw", 14)}</button>
+                    <button class="btn btn-sm ${P.docHiContrast ? "btn-primary" : "btn-outline"}" onclick="P.docHiContrast=!P.docHiContrast;render()" aria-label="Tăng tương phản">${icon("contrast", 14)}</button>
+                  </div>
+                </div>
+                <div class="doc-stage">
+                  <div class="doc-card-mock" style="transform:scale(${P.docZoom}) rotate(${P.docRot}deg);filter:${P.docHiContrast ? "contrast(1.45) saturate(1.2)" : "none"};">
+                    <div style="display:flex;justify-content:space-between;font-weight:600;color:#0B4F8F;"><span>CĂN CƯỚC CÔNG DÂN</span><span class="mono">CHIP</span></div>
+                    <div>
+                      <div class="mono" style="font-size:12px;font-weight:600;margin-bottom:2px;">${mask(a.cccd)}</div>
+                      <div style="font-weight:600;">${a.fullName || "—"}</div>
+                      <div class="mono" style="font-size:10px;color:#4B5565;">NS: ${a.dob || "—"} · ${a.gender || "Nam"}</div>
+                    </div>
+                    <div style="font-size:9.5px;color:#4B5565;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${a.permAddress || "—"}</div>
+                  </div>
+                </div>
+                <div class="kv-grid">
+                  <div class="kv-cell"><small>Mã phiên</small><div class="mono">${a.ekycSession}</div></div>
+                  <div class="kv-cell"><small>Điểm khớp khuôn mặt</small><div><span class="tag-chip ok mono">${a.ekycScore || 0.95} · Liveness PASS</span></div></div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="card">
+                <div class="card-head">
+                  <h2>Điểm rủi ro tổng hợp</h2>
+                  <span class="tag-chip ${risk.cls} mono">${risk.score}/100 · Rủi ro ${risk.level}</span>
+                </div>
+                <div class="risk-meter"><div class="risk-meter-fill" style="width:${risk.score}%;background:${risk.cls === "err" ? "var(--err)" : risk.cls === "warn" ? "var(--warn)" : "var(--ok)"};"></div></div>
+                <div class="rank-list">
+                  ${risk.signals.map(sig => `<div class="rank-row"><span style="color:var(--ink-2)">${sig.label}</span><span class="status-tag"><span class="s-dot ${sig.status}"></span><span class="mono">${sig.value}</span></span></div>`).join("")}
+                </div>
+              </div>
+              ${cifRec ? `
+                <div class="card">
+                  <div class="card-head"><h2>Đối chiếu CIF hiện hữu</h2><span class="mono" style="font-size:12px;color:var(--ink-3)">${cifRec.cif}</span></div>
+                  <table>
+                    <thead><tr><th>Trường</th><th>Hồ sơ mới</th><th>CIF hiện hữu</th><th>Kết quả</th></tr></thead>
+                    <tbody>
+                      <tr><td>Họ tên</td><td>${a.fullName}</td><td>${cifRec.fullName}</td><td>${a.fullName === cifRec.fullName ? `<span class="tag-chip ok">Khớp</span>` : `<span class="tag-chip err">Khác</span>`}</td></tr>
+                      <tr><td>Số điện thoại</td><td class="mono">${mask(a.phone)}</td><td class="mono">${mask(cifRec.phone)}</td><td>${a.phone === cifRec.phone ? `<span class="tag-chip ok">Khớp</span>` : `<span class="tag-chip err">Khác</span>`}</td></tr>
+                      <tr><td>Địa chỉ</td><td>${a.contactAddress}</td><td>${cifRec.address}</td><td>${a.contactAddress === cifRec.address ? `<span class="tag-chip ok">Khớp</span>` : `<span class="tag-chip err">Khác</span>`}</td></tr>
+                    </tbody>
+                  </table>
+                </div>` : ""}
+              <div class="card">
+                <div class="card-head"><h2>Lịch sử xử lý</h2></div>
+                <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+                  ${(a.history || []).map(h => `<div><div style="font-weight:500;">${h.action}</div><div style="font-size:12px;color:var(--ink-3);margin-top:2px;"><span class="mono">${h.at}</span> · ${h.actor} · ${h.detail}</div></div>`).join("")}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (s === "SCR-B02-08") {
+        const list = db.applications.filter(a => a.status === "PENDING_CORE_CONFIRMATION");
+        return `
+          <div class="page-head"><div><div class="breadcrumb">Xử lý hồ sơ</div><h1>Hồ sơ chờ Core Banking</h1></div></div>
+          <div class="card card-flush">
+            <table>
+              <thead><tr><th>Mã hồ sơ</th><th>Khách hàng</th><th>Request ID</th><th>Thời điểm</th><th>Trạng thái</th><th style="text-align:right">Thao tác</th></tr></thead>
+              <tbody>
+                ${list.length ? list.map(a => `
+                  <tr>
+                    <td class="mono" style="font-weight:500;">${a.id}</td>
+                    <td>${a.fullName}</td>
+                    <td class="mono">${a.requestId || "REQ-SYNC"}</td>
+                    <td class="mono" style="color:var(--ink-2)">${a.updatedAt}</td>
+                    <td>${statusTag(a.status)}</td>
+                    <td style="text-align:right"><button class="btn btn-sm btn-primary" onclick="ABC_DB.portalAction('${a.id}',P.actor,'reconcile');toast('Đã đối soát Core Banking và mở tài khoản');render()">Tra cứu và đối soát</button></td>
+                  </tr>`).join("") : `<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--ink-3)">Không có hồ sơ chờ đối soát Core Banking</td></tr>`}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      if (s === "SCR-B03-01") {
+        const list = db.applications.filter(a => {
+          if (P.sStatus !== "ALL" && a.status !== P.sStatus) return false;
+          if (P.sQuery && !(`${a.id} ${a.fullName} ${a.phone} ${a.cccd} ${a.accountNumber}`.toLowerCase().includes(P.sQuery.toLowerCase()))) return false;
+          return true;
+        });
+        return `
+          <div class="page-head">
+            <div><div class="breadcrumb">Xử lý hồ sơ</div><h1>Tra cứu hồ sơ</h1></div>
+            <div class="page-actions"><button class="btn btn-sm btn-outline" onclick="exportCsv('tra-cuu-ho-so.csv',['MaHoSo','HoTen','SDT','CCCD','STK','TrangThai','TaoLuc'], ${JSON.stringify(list.map(x => [x.id, x.fullName, x.phone, x.cccd, x.accountNumber, x.status, x.createdAt])).replace(/"/g, '&quot;')})">${icon("download", 14)}Xuất CSV</button></div>
+          </div>
+          <div class="card">
+            <div class="filter-bar">
+              <div class="f-item" style="flex:1;min-width:220px;"><label>Tìm kiếm</label><input class="input" value="${P.sQuery}" placeholder="Mã hồ sơ, họ tên, SĐT hoặc số tài khoản" oninput="P.sQuery=this.value;render()"></div>
+              <div class="f-item"><label>Trạng thái</label>
+                <select class="select" onchange="P.sStatus=this.value;render()">
+                  <option value="ALL">Tất cả (${db.applications.length})</option>
+                  <option value="COMPLETED" ${P.sStatus === "COMPLETED" ? "selected" : ""}>Hoàn tất</option>
+                  <option value="UNDER_REVIEW" ${P.sStatus === "UNDER_REVIEW" ? "selected" : ""}>Đang kiểm tra</option>
+                  <option value="NEED_MORE_INFO" ${P.sStatus === "NEED_MORE_INFO" ? "selected" : ""}>Chờ bổ sung</option>
+                  <option value="PENDING_CORE_CONFIRMATION" ${P.sStatus === "PENDING_CORE_CONFIRMATION" ? "selected" : ""}>Chờ Core</option>
+                  <option value="REJECTED" ${P.sStatus === "REJECTED" ? "selected" : ""}>Từ chối</option>
+                  <option value="DRAFT" ${P.sStatus === "DRAFT" ? "selected" : ""}>Nháp</option>
+                </select>
+              </div>
+              <button class="btn btn-sm btn-ghost" onclick="P.sQuery='';P.sStatus='ALL';render()">Xóa lọc</button>
+            </div>
+          </div>
+          <div class="card card-flush">
+            <table>
+              <thead><tr><th>Mã hồ sơ</th><th>Khách hàng</th><th>Số điện thoại</th><th>Số tài khoản</th><th>Trạng thái</th><th>Tạo lúc</th><th style="text-align:right">Thao tác</th></tr></thead>
+              <tbody>
+                ${list.map(a => `
+                  <tr>
+                    <td><a href="#" class="mono" style="font-weight:500;" onclick="event.preventDefault();go('SCR-B01-02','${a.id}')">${a.id}</a></td>
+                    <td style="font-weight:500;">${a.fullName || "—"}</td>
+                    <td class="mono">${mask(a.phone)}</td>
+                    <td class="mono">${a.accountNumber || "—"}</td>
+                    <td>${statusTag(a.status)}</td>
+                    <td class="mono" style="color:var(--ink-2)">${a.createdAt}</td>
+                    <td style="text-align:right;white-space:nowrap;">
+                      <button class="btn btn-sm btn-outline" onclick="openQuick('${a.id}')">Xem nhanh</button>
+                      <button class="btn btn-sm btn-outline" onclick="ABC_DB.portalAction('${a.id}',P.actor,'resendNoti');toast('Đã gửi lại thông báo');render()">Gửi lại TB</button>
+                    </td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      if (s === "SCR-B04-01" || s === "SCR-B04-02" || s === "SCR-B04-03") {
+        const apps = db.applications;
+        const count = st => apps.filter(a => a.status === st).length;
+        const stCounts = [
+          ["Hoàn tất (COMPLETED)", count("COMPLETED")],
+          ["Đang kiểm tra (UNDER_REVIEW)", count("UNDER_REVIEW")],
+          ["Chờ bổ sung (NEED_MORE_INFO)", count("NEED_MORE_INFO")],
+          ["Chờ Core Banking", count("PENDING_CORE_CONFIRMATION")],
+          ["Từ chối (REJECTED)", count("REJECTED")],
+          ["Nháp (DRAFT)", count("DRAFT")],
+        ];
+        const qNames = ["KYC – Định danh", "AML / Rủi ro", "Vận hành", "Phê duyệt cấp 2", "Kỹ thuật – Đối soát Core"];
+        const qCounts = qNames.map(q => [q, apps.filter(a => a.queue === q && ["UNDER_REVIEW", "NEED_MORE_INFO", "PENDING_CORE_CONFIRMATION"].includes(a.status)).length]);
+
+        if (s === "SCR-B04-01") {
+          const donePct = apps.length ? Math.round((count("COMPLETED") / apps.length) * 100) : 0;
+          const trend7d = [
+            { day: "25/11", total: 9, done: 6 },
+            { day: "26/11", total: 12, done: 8 },
+            { day: "27/11", total: 11, done: 7 },
+            { day: "28/11", total: 15, done: 10 },
+            { day: "29/11", total: 14, done: 11 },
+            { day: "30/11", total: 18, done: 13 },
+            { day: "01/12", total: Math.max(apps.length + 10, 16), done: Math.max(count("COMPLETED") + 10, 11) },
+          ];
+          return `
+            <div class="page-head"><div><div class="breadcrumb">Báo cáo</div><h1>Tổng quan vận hành</h1></div></div>
+            <div class="kpi-row ${P.shouldAnim ? "stagger" : ""}">
+              <div class="kpi-card"><div class="kpi-label">Tổng hồ sơ</div><div class="kpi-num" data-count="${apps.length}">${apps.length}</div><div class="kpi-meta">Tất cả kênh đăng ký</div></div>
+              <div class="kpi-card"><div class="kpi-label">Đang thẩm định</div><div class="kpi-num" data-count="${count("UNDER_REVIEW")}">${count("UNDER_REVIEW")}</div><div class="kpi-meta">Mục tiêu SLA ≤ 4 giờ</div></div>
+              <div class="kpi-card"><div class="kpi-label">Chờ Core Banking</div><div class="kpi-num" data-count="${count("PENDING_CORE_CONFIRMATION")}" style="color:${count("PENDING_CORE_CONFIRMATION") ? "var(--err)" : "var(--ink-1)"}">${count("PENDING_CORE_CONFIRMATION")}</div><div class="kpi-meta">Cần đối soát Request ID</div></div>
+              <div class="kpi-card"><div class="kpi-label">Mở tài khoản thành công</div><div class="kpi-num" data-count="${count("COMPLETED")}" style="color:var(--accent)">${count("COMPLETED")}</div><div class="kpi-meta">${donePct}% tổng hồ sơ</div></div>
+            </div>
+            <div class="dash-grid">
+              <div class="card">
+                <div class="card-head"><h2>Xu hướng tiếp nhận và mở tài khoản (7 ngày)</h2><span class="mono" style="font-size:12px;color:var(--ink-3)">25/11 – 01/12</span></div>
+                ${trendLineChart("trend7d", trend7d)}
+              </div>
+              <div class="card">
+                <div class="card-head"><h2>Tồn đọng theo hàng đợi</h2></div>
+                <div class="rank-list">
+                  ${qCounts.map(([name, val]) => `<div class="rank-row"><span style="color:var(--ink-2)">${name}</span><span class="mono" style="font-weight:500;">${val}</span></div>`).join("")}
+                </div>
+              </div>
+            </div>`;
+        }
+
+        if (s === "SCR-B04-02") {
+          return `
+            <div class="page-head"><div><div class="breadcrumb">Báo cáo</div><h1>Báo cáo vận hành</h1></div></div>
+            <div class="card card-flush">
+              <table>
+                <thead><tr><th>Chỉ số xử lý</th><th style="text-align:right">Giá trị</th></tr></thead>
+                <tbody>
+                  <tr><td>Tổng hồ sơ đã tiếp nhận</td><td style="text-align:right" class="mono">${apps.length}</td></tr>
+                  <tr><td>Mở tài khoản thành công</td><td style="text-align:right" class="mono">${count("COMPLETED")}</td></tr>
+                  <tr><td>Đang kiểm tra thủ công</td><td style="text-align:right" class="mono">${count("UNDER_REVIEW")}</td></tr>
+                  <tr><td>Chờ khách hàng bổ sung</td><td style="text-align:right" class="mono">${count("NEED_MORE_INFO")}</td></tr>
+                  <tr><td>Từ chối</td><td style="text-align:right" class="mono">${count("REJECTED")}</td></tr>
+                </tbody>
+              </table>
+            </div>`;
+        }
+
+        return `
+          <div class="page-head"><div><div class="breadcrumb">Báo cáo</div><h1>KPI kênh số</h1></div></div>
+          <div class="card">
+            <div class="card-head"><h2>Phễu chuyển đổi đăng ký</h2></div>
+            ${barChart("funnel", [
+              ["Hồ sơ khởi tạo", apps.length],
+              ["Đã gửi thẩm định", apps.filter(a => a.status !== "DRAFT").length],
+              ["Mở tài khoản thành công", count("COMPLETED")],
+              ["Đã kích hoạt ABC Mobile", apps.filter(a => a.activated).length],
+            ], 2)}
+          </div>`;
+      }
+
+      if (s === "SCR-B05-01") {
+        return `
+          <div class="page-head">
+            <div><div class="breadcrumb">Quản trị</div><h1>Người dùng</h1></div>
+            <div class="page-actions"><button class="btn btn-sm btn-primary" onclick="P.modal='addUser';render()">Thêm người dùng</button></div>
+          </div>
+          <div class="card card-flush">
+            <table>
+              <thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Vai trò</th><th>Hàng đợi</th><th>Trạng thái</th><th style="text-align:right">Thao tác</th></tr></thead>
+              <tbody>
+                ${db.users.map((u, idx) => `
+                  <tr>
+                    <td class="mono">${u.username}</td>
+                    <td style="font-weight:500;">${u.fullName}</td>
+                    <td>${u.role}</td>
+                    <td style="color:var(--ink-2)">${u.queues}</td>
+                    <td><span class="status-tag"><span class="s-dot ${u.active ? "ok" : "err"}"></span>${u.active ? "Hoạt động" : "Đã khóa"}</span></td>
+                    <td style="text-align:right"><button class="btn btn-sm btn-outline" onclick="toggleUser(${idx})">${u.active ? "Khóa" : "Mở khóa"}</button></td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      if (s === "SCR-B05-02") {
+        const sodViolation = db.rbac.CASE_APPROVE.admin && db.rbac.USER_ADMIN.admin;
+        return `
+          <div class="page-head"><div><div class="breadcrumb">Quản trị</div><h1>Vai trò và phân quyền</h1></div></div>
+          ${sodViolation ? `<div class="alert alert-danger" style="margin-bottom:16px;">Vi phạm phân tách nhiệm vụ (SoD): vai trò Quản trị đang đồng thời có quyền <span class="mono">USER_ADMIN</span> và <span class="mono">CASE_APPROVE</span>.</div>` : ""}
+          <div class="card card-flush">
+            <table>
+              <thead><tr><th>Quyền chức năng</th><th style="text-align:center">Vận hành</th><th style="text-align:center">Kiểm soát viên</th><th style="text-align:center">CSKH</th><th style="text-align:center">Quản trị</th></tr></thead>
+              <tbody>
+                ${Object.entries(db.rbac).map(([code, r]) => `
+                  <tr>
+                    <td><div style="font-weight:500;">${r.name}</div><div class="mono" style="font-size:12px;color:var(--ink-3)">${code}</div></td>
+                    ${["ops", "sup", "cs", "admin"].map(k => `<td style="text-align:center"><input type="checkbox" ${r[k] ? "checked" : ""} onchange="toggleRbac('${code}','${k}',this.checked)"></td>`).join("")}
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      if (s === "SCR-B05-03") {
+        const labels = {
+          OTP_TTL_SEC: "Thời hạn hiệu lực OTP (giây)",
+          OTP_MAX_RETRY: "Số lần nhập sai OTP tối đa",
+          OTP_RESEND_COOLDOWN: "Khoảng cách gửi lại OTP (giây)",
+          DRAFT_RETENTION_DAYS: "Thời hạn lưu hồ sơ nháp (ngày)",
+          OCR_MAX_RETRY: "Số lần chụp lại khi OCR lỗi",
+          EKYC_LOCK_HOURS: "Thời gian tạm khóa eKYC (giờ)",
+          SUPPLEMENT_DAYS: "Hạn bổ sung hồ sơ (ngày làm việc)",
+          REVIEW_SLA_HOURS: "SLA xử lý ngoại lệ (giờ làm việc)",
+        };
+        return `
+          <div class="page-head">
+            <div><div class="breadcrumb">Quản trị</div><h1>Tham số nghiệp vụ</h1></div>
+            <div class="page-actions"><button class="btn btn-sm btn-primary" onclick="saveParams()">Lưu tham số</button></div>
+          </div>
+          <div class="card card-flush">
+            <table>
+              <thead><tr><th>Tham số</th><th style="text-align:right">Giá trị</th></tr></thead>
+              <tbody>
+                ${Object.entries(db.params).map(([k, v]) => `
+                  <tr>
+                    <td><div style="font-weight:500;">${labels[k] || k}</div><div class="mono" style="font-size:12px;color:var(--ink-3)">${k}</div></td>
+                    <td style="text-align:right"><input class="input mono" data-param="${k}" type="number" value="${v}" style="width:112px;height:36px;text-align:right;display:inline-block;"></td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      if (s === "SCR-B05-04") {
+        const tabs = Object.keys(db.catalogs || {});
+        if (!tabs.includes(P.catTab)) P.catTab = tabs[0] || "Lý do từ chối";
+        const rows = (db.catalogs && db.catalogs[P.catTab]) || [];
+        return `
+          <div class="page-head">
+            <div><div class="breadcrumb">Quản trị</div><h1>Danh mục hệ thống</h1></div>
+            <div class="page-actions"><button class="btn btn-sm btn-primary" onclick="P.modal='addCatalog';render()">Thêm mục mới</button></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+            ${tabs.map(t => `<button class="btn btn-sm ${P.catTab === t ? "btn-primary" : "btn-outline"}" onclick="P.catTab='${t}';render()">${t}</button>`).join("")}
+          </div>
+          <div class="card card-flush">
+            <table>
+              <thead><tr><th>Mã</th><th>Tên danh mục</th><th>Nội dung áp dụng / gửi khách hàng</th><th>Trạng thái</th><th style="text-align:right">Thao tác</th></tr></thead>
+              <tbody>
+                ${rows.map((r, idx) => `
+                  <tr>
+                    <td class="mono" style="font-weight:500;">${r.code}</td>
+                    <td style="font-weight:500;">${r.name}</td>
+                    <td style="color:var(--ink-2)">${r.customerText}</td>
+                    <td><span class="status-tag"><span class="s-dot ${r.active ? "ok" : ""}"></span>${r.active ? "Đang dùng" : "Ngừng dùng"}</span></td>
+                    <td style="text-align:right"><button class="btn btn-sm btn-outline" onclick="toggleCatalog(${idx})">${r.active ? "Ngừng dùng" : "Kích hoạt"}</button></td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      if (s === "SCR-B05-07") {
+        const r = db.rules || { ekycMinScore: 0.85, routeCifConflict: true, routeFreelanceAml: true, requireTier2ForAml: true };
+        return `
+          <div class="page-head">
+            <div><div class="breadcrumb">Quản trị · Áp dụng trực tiếp cho ABC Mobile</div><h1>Luật phân luồng tự động</h1></div>
+            <div class="page-actions"><button class="btn btn-sm btn-primary" onclick="saveRules()">Lưu bộ luật</button></div>
+          </div>
+          <div class="card card-flush">
+            <table>
+              <thead><tr><th>Điều kiện phân luồng</th><th>Hành động hệ thống</th><th style="text-align:right">Cấu hình</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div style="font-weight:500;">Ngưỡng điểm khớp khuôn mặt eKYC tối thiểu</div><div style="font-size:12px;color:var(--ink-3)">Dưới ngưỡng này hồ sơ sẽ chuyển thẩm định thủ công</div></td>
+                  <td>Chuyển hàng đợi KYC – Định danh</td>
+                  <td style="text-align:right"><input id="ruleEkyc" class="input mono" type="number" step="0.01" min="0.5" max="0.99" value="${r.ekycMinScore}" style="width:96px;height:34px;text-align:right;display:inline-block;"></td>
+                </tr>
+                <tr>
+                  <td><div style="font-weight:500;">Phát hiện trùng CCCD với CIF hiện hữu khác SĐT</div><div style="font-size:12px;color:var(--ink-3)">Ngăn ghi đè dữ liệu CIF tự động</div></td>
+                  <td>Chuyển hàng đợi KYC – Định danh</td>
+                  <td style="text-align:right"><input id="ruleCif" type="checkbox" ${r.routeCifConflict ? "checked" : ""}></td>
+                </tr>
+                <tr>
+                  <td><div style="font-weight:500;">Nghề nghiệp "Kinh doanh tự do"</div><div style="font-size:12px;color:var(--ink-3)">Sàng lọc tăng cường phòng chống rửa tiền (EDD)</div></td>
+                  <td>Chuyển hàng đợi AML / Rủi ro</td>
+                  <td style="text-align:right"><input id="ruleFreelance" type="checkbox" ${r.routeFreelanceAml ? "checked" : ""}></td>
+                </tr>
+                <tr>
+                  <td><div style="font-weight:500;">Bắt buộc phê duyệt 2 cấp (Maker-Checker) cho hồ sơ AML</div><div style="font-size:12px;color:var(--ink-3)">Yêu cầu Kiểm soát viên ký duyệt trước khi gọi Core</div></td>
+                  <td>Gắn cờ Phê duyệt cấp 2</td>
+                  <td style="text-align:right"><input id="ruleTier2" type="checkbox" ${r.requireTier2ForAml ? "checked" : ""}></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      if (s === "SCR-B05-05") {
+        return `
+          <div class="page-head"><div><div class="breadcrumb">Quản trị · Chỉ đọc</div><h1>Audit Log</h1></div></div>
+          <div class="card card-flush">
+            <table>
+              <thead><tr><th>Thời điểm</th><th>Mã hồ sơ</th><th>Tác nhân</th><th>Hành động</th><th>Trạng thái</th><th>Chi tiết</th></tr></thead>
+              <tbody>
+                ${db.auditLogs.map(l => `<tr><td class="mono" style="color:var(--ink-2)">${l.at}</td><td class="mono">${l.appId}</td><td>${l.actor}</td><td style="font-weight:500;">${l.action}</td><td class="mono" style="font-size:12px;">${l.transition}</td><td style="color:var(--ink-2)">${l.detail}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      if (s === "SCR-B05-06") {
+        return `
+          <div class="page-head"><div><div class="breadcrumb">Quản trị</div><h1>Nhật ký tích hợp</h1></div></div>
+          <div class="card card-flush">
+            <table>
+              <thead><tr><th>Thời điểm</th><th>Hệ thống</th><th>Thao tác</th><th>Mã hồ sơ</th><th>Request ID</th><th>Kết quả</th><th style="text-align:right">Độ trễ (ms)</th></tr></thead>
+              <tbody>
+                ${db.integrationLogs.map(l => `<tr><td class="mono" style="color:var(--ink-2)">${l.at}</td><td>${l.system}</td><td class="mono">${l.op}</td><td class="mono">${l.appId}</td><td class="mono">${l.reqId}</td><td><span class="tag-chip ${l.result === "OK" ? "ok" : "err"} mono">${l.result}</span></td><td style="text-align:right" class="mono">${l.ms}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      return "";
+    }
+
+    function renderModal(db) {
+      const m = P.modal;
+      if (!m) return "";
+      const close = `P.modal=null;render()`;
+      const a = db.applications.find(x => x.id === P.selectedId);
+      let title = "", body = "", foot = "";
+
+      if (m === "approve" && a) {
+        title = `Phê duyệt hồ sơ ${a.id}`;
+        body = `<div class="alert alert-success" style="margin-bottom:16px;">Đáp ứng điều kiện BR-21 trước khi mở tài khoản trên Core Banking.</div>
+                <div class="field"><label>Ghi chú phê duyệt</label><textarea id="mNote" class="textarea" placeholder="Ghi chú nội bộ"></textarea></div>`;
+        foot = `<button class="btn btn-sm btn-outline" onclick="${close}">Hủy</button><button class="btn btn-sm btn-primary" onclick="doPortal('approve')">Phê duyệt</button>`;
+      } else if (m === "reject" && a) {
+        title = `Từ chối hồ sơ ${a.id}`;
+        body = `<div class="field"><label>Lý do từ chối</label><select id="mReason" class="select"><option>R01 – Giấy tờ định danh không hợp lệ</option><option>R02 – Thông tin không khớp</option><option>R03 – Không đáp ứng chính sách AML/KYC</option><option>R04 – Nghi ngờ giả mạo danh tính</option></select></div>
+                <div class="field"><label>Ghi chú nội bộ</label><textarea id="mNote" class="textarea" placeholder="Nhập lý do chi tiết"></textarea></div>`;
+        foot = `<button class="btn btn-sm btn-outline" onclick="${close}">Hủy</button><button class="btn btn-sm btn-danger" onclick="doPortal('reject')">Từ chối hồ sơ</button>`;
+      } else if (m === "supplement" && a) {
+        title = `Yêu cầu bổ sung hồ sơ`;
+        body = `<div class="field"><label>Nội dung cần bổ sung</label>
+                  <label style="display:flex;gap:8px;font-weight:400;"><input type="checkbox" class="mChk" value="Chụp lại ảnh CCCD" checked>Chụp lại ảnh CCCD</label>
+                  <label style="display:flex;gap:8px;font-weight:400;"><input type="checkbox" class="mChk" value="Cập nhật địa chỉ liên hệ" checked>Cập nhật địa chỉ liên hệ</label>
+                </div>
+                <div class="field"><label>Ghi chú gửi khách hàng</label><textarea id="mNote" class="textarea">Vui lòng chụp rõ 4 góc CCCD và cập nhật đầy đủ địa chỉ liên hệ.</textarea></div>`;
+        foot = `<button class="btn btn-sm btn-outline" onclick="${close}">Hủy</button><button class="btn btn-sm btn-primary" onclick="doPortal('supplement')">Gửi yêu cầu</button>`;
+      } else if (m === "escalate" && a) {
+        title = `Chuyển cấp hoặc đơn vị`;
+        body = `<div class="field"><label>Hàng đợi tiếp nhận</label><select id="mQueue" class="select"><option>Phê duyệt cấp 2</option><option>AML / Rủi ro</option><option>KYC – Định danh</option></select></div>
+                <div class="field"><label>Lý do chuyển</label><textarea id="mNote" class="textarea" placeholder="Ghi chú chuyển tiếp"></textarea></div>`;
+        foot = `<button class="btn btn-sm btn-outline" onclick="${close}">Hủy</button><button class="btn btn-sm btn-primary" onclick="doPortal('escalate')">Chuyển hồ sơ</button>`;
+      } else if (m === "editInfo" && a) {
+        title = `Điều chỉnh thông tin khách hàng`;
+        body = `<div class="field"><label>Địa chỉ liên hệ</label><input id="eAddr" class="input" value="${a.contactAddress || ""}"></div>
+                <div class="field"><label>Email</label><input id="eEmail" class="input" value="${a.email || ""}"></div>
+                <div class="field"><label>Căn cứ điều chỉnh</label><textarea id="mNote" class="textarea">Khách hàng xác nhận qua cuộc gọi thẩm định.</textarea></div>`;
+        foot = `<button class="btn btn-sm btn-outline" onclick="${close}">Hủy</button><button class="btn btn-sm btn-primary" onclick="doPortal('editInfo')">Lưu điều chỉnh</button>`;
+      } else if (m === "addUser") {
+        title = `Thêm người dùng`;
+        body = `<div class="field"><label>Tên đăng nhập</label><input id="uUser" class="input" placeholder="hoa.nt"></div>
+                <div class="field"><label>Họ tên</label><input id="uName" class="input" placeholder="Nguyễn Thị Hoa"></div>
+                <div class="field"><label>Vai trò</label><select id="uRole" class="select"><option>Nhân viên vận hành</option><option>Kiểm soát viên (Cấp 2)</option><option>Chăm sóc khách hàng</option><option>Quản trị hệ thống</option></select></div>`;
+        foot = `<button class="btn btn-sm btn-outline" onclick="${close}">Hủy</button><button class="btn btn-sm btn-primary" onclick="addUser()">Tạo tài khoản</button>`;
+      } else if (m === "addCatalog") {
+        title = `Thêm mục mới — ${P.catTab}`;
+        body = `<div class="field"><label>Mã danh mục</label><input id="cCode" class="input mono" placeholder="VD: R05"></div>
+                <div class="field"><label>Tên danh mục</label><input id="cName" class="input" placeholder="Nhập tên"></div>
+                <div class="field"><label>Nội dung gửi khách hàng / mô tả</label><textarea id="cText" class="textarea" placeholder="Nhập nội dung"></textarea></div>`;
+        foot = `<button class="btn btn-sm btn-outline" onclick="${close}">Hủy</button><button class="btn btn-sm btn-primary" onclick="addCatalogItem()">Lưu danh mục</button>`;
+      }
+
+      return `<div class="modal-bg anim-fade" onclick="${close}"><div class="modal anim-modal" onclick="event.stopPropagation()"><div class="modal-head"><h3>${title}</h3><button class="btn btn-sm btn-ghost" onclick="${close}" aria-label="Đóng">${icon("x", 16)}</button></div><div class="modal-body">${body}</div><div class="modal-foot">${foot}</div></div></div>`;
+    }
+
+    function doPortal(type) {
+      const note = document.getElementById("mNote")?.value || "";
+      const payload = { note };
+      if (type === "reject") payload.reason = document.getElementById("mReason")?.value;
+      if (type === "escalate") payload.queue = document.getElementById("mQueue")?.value;
+      if (type === "supplement") payload.items = [...document.querySelectorAll(".mChk:checked")].map(x => x.value);
+      if (type === "editInfo") {
+        payload.contactAddress = document.getElementById("eAddr")?.value;
+        payload.email = document.getElementById("eEmail")?.value;
+      }
+      ABC_DB.portalAction(P.selectedId, P.actor, type, payload);
+      P.modal = null;
+      toast("Đã cập nhật hồ sơ");
+      render();
+    }
+
+    function toggleUser(idx) {
+      const db = ABC_DB.load();
+      db.users[idx].active = !db.users[idx].active;
+      ABC_DB.save(db);
+      toast("Đã cập nhật trạng thái người dùng");
+      render();
+    }
+
+    function addUser() {
+      const u = document.getElementById("uUser").value.trim();
+      const n = document.getElementById("uName").value.trim();
+      const r = document.getElementById("uRole").value;
+      if (!u || !n) { toast("Vui lòng nhập đầy đủ thông tin"); return; }
+      const db = ABC_DB.load();
+      db.users.push({ username: u, fullName: n, role: r, roleKey: "ops", queues: "Vận hành", active: true });
+      ABC_DB.save(db);
+      P.modal = null;
+      toast(`Đã thêm người dùng ${u}`);
+      render();
+    }
+
+    function toggleRbac(code, roleKey, val) {
+      const db = ABC_DB.load();
+      db.rbac[code][roleKey] = val;
+      ABC_DB.save(db);
+      render();
+    }
+
+    function saveParams() {
+      const db = ABC_DB.load();
+      document.querySelectorAll("[data-param]").forEach(el => {
+        db.params[el.dataset.param] = Number(el.value) || db.params[el.dataset.param];
+      });
+      ABC_DB.save(db);
+      toast("Đã lưu tham số nghiệp vụ");
+      render();
+    }
+
+    function toggleCatalog(idx) {
+      const db = ABC_DB.load();
+      const list = db.catalogs[P.catTab];
+      if (!list || !list[idx]) return;
+      list[idx].active = !list[idx].active;
+      ABC_DB.save(db);
+      toast("Đã cập nhật trạng thái danh mục");
+      render();
+    }
+
+    function addCatalogItem() {
+      const code = document.getElementById("cCode").value.trim();
+      const name = document.getElementById("cName").value.trim();
+      const customerText = document.getElementById("cText").value.trim();
+      if (!code || !name) { toast("Vui lòng nhập mã và tên danh mục"); return; }
+      const db = ABC_DB.load();
+      db.catalogs[P.catTab].push({ code, name, customerText: customerText || "—", active: true });
+      ABC_DB.save(db);
+      P.modal = null;
+      toast(`Đã thêm ${code} vào ${P.catTab}`);
+      render();
+    }
+
+    function openQuick(id) {
+      P.quickId = id;
+      P.selectedId = id;
+      renderDrawer(ABC_DB.load());
+    }
+    function closeQuick() {
+      P.quickId = null;
+      document.getElementById("drawerRoot").innerHTML = "";
+    }
+    function renderDrawer(db) {
+      const root = document.getElementById("drawerRoot");
+      if (!P.quickId) { root.innerHTML = ""; return; }
+      const a = db.applications.find(x => x.id === P.quickId);
+      if (!a) { root.innerHTML = ""; return; }
+      const canAct = ["UNDER_REVIEW", "NEED_MORE_INFO"].includes(a.status);
+      root.innerHTML = `
+        <div class="slide-bg anim-fade" onclick="closeQuick()">
+          <div class="slide-panel" onclick="event.stopPropagation()">
+            <div class="slide-head">
+              <div><div class="mono" style="font-weight:500;">${a.id}</div><div style="margin-top:4px;">${statusTag(a.status)}</div></div>
+              <button class="btn btn-sm btn-ghost" onclick="closeQuick()" aria-label="Đóng">${icon("x", 16)}</button>
+            </div>
+            <div class="slide-body">
+              <div class="kv-grid" style="margin-bottom:20px;">
+                <div class="kv-cell"><small>Khách hàng</small><div>${a.fullName || "—"}</div></div>
+                <div class="kv-cell"><small>Số điện thoại</small><div class="mono">${mask(a.phone)}</div></div>
+                <div class="kv-cell"><small>Số CCCD</small><div class="mono">${mask(a.cccd)}</div></div>
+                <div class="kv-cell"><small>Hàng đợi</small><div>${a.queue || "—"}</div></div>
+                <div class="kv-cell"><small>Điểm eKYC</small><div class="mono">${a.ekycScore || 0.95} · PASS</div></div>
+                <div class="kv-cell"><small>SLA</small><div>${slaTag(a.slaText, a.slaType)}</div></div>
+              </div>
+              <div class="alert alert-info" style="margin-bottom:16px;">Lý do: ${a.reason || "Đang kiểm tra"}</div>
+              <div style="font-size:13px;font-weight:500;margin-bottom:8px;">Lịch sử gần nhất</div>
+              <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+                ${(a.history || []).slice(0, 4).map(h => `<div><div style="font-weight:500;">${h.action}</div><div style="color:var(--ink-3)"><span class="mono">${h.at}</span> · ${h.detail}</div></div>`).join("")}
+              </div>
+            </div>
+            <div class="slide-foot">
+              ${canAct ? `<button class="btn btn-sm btn-primary" onclick="closeQuick();P.modal='approve';render()">Phê duyệt</button><button class="btn btn-sm btn-outline" onclick="closeQuick();P.modal='supplement';render()">Bổ sung</button><button class="btn btn-sm btn-danger-outline" onclick="closeQuick();P.modal='reject';render()">Từ chối</button>` : ""}
+              <button class="btn btn-sm btn-secondary" onclick="closeQuick();go('SCR-B01-02','${a.id}')">Mở toàn trang</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function openCmd() {
+      P.cmdOpen = true;
+      P.cmdQuery = "";
+      renderCmd(ABC_DB.load());
+      setTimeout(() => document.getElementById("cmdInput")?.focus(), 20);
+    }
+    function closeCmd() {
+      P.cmdOpen = false;
+      document.getElementById("cmdRoot").innerHTML = "";
+    }
+    function renderCmd(db) {
+      const root = document.getElementById("cmdRoot");
+      if (!P.cmdOpen) { root.innerHTML = ""; return; }
+      const q = P.cmdQuery.toLowerCase();
+      const pages = [
+        ["Hàng đợi thẩm định", "SCR-B01-01"],
+        ["Hồ sơ chờ Core Banking", "SCR-B02-08"],
+        ["Tra cứu hồ sơ", "SCR-B03-01"],
+        ["Dashboard vận hành", "SCR-B04-01"],
+        ["Báo cáo vận hành", "SCR-B04-02"],
+        ["KPI kênh số", "SCR-B04-03"],
+        ["Người dùng", "SCR-B05-01"],
+        ["Vai trò và phân quyền (RBAC)", "SCR-B05-02"],
+        ["Tham số nghiệp vụ", "SCR-B05-03"],
+        ["Danh mục hệ thống", "SCR-B05-04"],
+        ["Audit Log", "SCR-B05-05"],
+        ["Nhật ký tích hợp", "SCR-B05-06"],
+      ].filter(([name]) => !q || name.toLowerCase().includes(q));
+      const apps = db.applications.filter(a => !q || `${a.id} ${a.fullName} ${a.phone}`.toLowerCase().includes(q)).slice(0, 5);
+      root.innerHTML = `
+        <div class="modal-bg anim-fade" onclick="closeCmd()">
+          <div class="cmd-box anim-modal" onclick="event.stopPropagation()">
+            <div class="cmd-input-row">
+              <span class="ico">${icon("search", 16)}</span>
+              <input id="cmdInput" value="${P.cmdQuery}" placeholder="Tìm mã hồ sơ APP-..., tên khách hàng hoặc màn hình" oninput="P.cmdQuery=this.value;renderCmd(ABC_DB.load())" onkeydown="if(event.key==='Escape')closeCmd()">
+              <span class="kbd">Esc</span>
+            </div>
+            <div class="cmd-list">
+              ${apps.length ? `<div style="font-size:11px;color:var(--ink-3);padding:4px 12px;">Hồ sơ</div>` + apps.map(a => `<button class="cmd-item" onclick="closeCmd();go('SCR-B01-02','${a.id}')"><span><span class="mono">${a.id}</span> · ${a.fullName || a.phone}</span>${statusTag(a.status)}</button>`).join("") : ""}
+              ${pages.length ? `<div style="font-size:11px;color:var(--ink-3);padding:8px 12px 4px;">Màn hình</div>` + pages.slice(0, 6).map(([name, code]) => `<button class="cmd-item" onclick="closeCmd();go('${code}')"><span>${name}</span><span class="mono" style="font-size:11px;color:var(--ink-3)">${code}</span></button>`).join("") : ""}
+            </div>
+          </div>
+        </div>`;
+      const inp = document.getElementById("cmdInput");
+      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    }
+
+    function toggleBulk(id, checked) {
+      if (checked) { if (!P.bulkIds.includes(id)) P.bulkIds.push(id); }
+      else { P.bulkIds = P.bulkIds.filter(x => x !== id); }
+      render();
+    }
+
+    function doBulk(type) {
+      if (!P.bulkIds.length) return;
+      const n = P.bulkIds.length;
+      ABC_DB.bulkPortalAction(P.bulkIds, P.actor, type, type === "escalate" ? { queue: "AML / Rủi ro", note: "Chuyển hàng loạt từ hàng đợi" } : {});
+      P.bulkIds = [];
+      toast(type === "claim" ? `Đã nhận xử lý ${n} hồ sơ` : `Đã chuyển ${n} hồ sơ sang AML / Cấp 2`);
+      render();
+    }
+
+    function saveRules() {
+      const db = ABC_DB.load();
+      db.rules = {
+        ekycMinScore: Number(document.getElementById("ruleEkyc").value) || 0.85,
+        routeCifConflict: document.getElementById("ruleCif").checked,
+        routeFreelanceAml: document.getElementById("ruleFreelance").checked,
+        requireTier2ForAml: document.getElementById("ruleTier2").checked,
+      };
+      ABC_DB.save(db);
+      toast("Đã lưu bộ luật phân luồng (áp dụng ngay trên ABC Mobile)");
+    }
+
+    document.addEventListener("keydown", e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        P.cmdOpen ? closeCmd() : openCmd();
+        return;
+      }
+      if (e.key === "Escape") {
+        if (P.cmdOpen) closeCmd();
+        else if (P.quickId) closeQuick();
+        return;
+      }
+      // Power-user analyst shortcuts on Application Detail (SCR-B01-02)
+      const tag = (e.target && e.target.tagName) || "";
+      if (P.screen === "SCR-B01-02" && !P.modal && !P.cmdOpen && !["INPUT", "TEXTAREA", "SELECT"].includes(tag)) {
+        const k = e.key.toLowerCase();
+        if (k === "a") { P.modal = "approve"; render(); }
+        else if (k === "r") { P.modal = "reject"; render(); }
+        else if (k === "s") { P.modal = "supplement"; render(); }
+        else if (k === "p") { P.unmask = !P.unmask; render(); }
+      }
+    });
+
+    function render() {
+      const db = ABC_DB.load();
+      document.getElementById("clock").textContent = ABC_DB.nowStr();
+      renderSidebar(db);
+      const mainEl = document.getElementById("main");
+      mainEl.innerHTML = renderMain(db);
+      if (P.shouldAnim) {
+        mainEl.classList.remove("enter");
+        void mainEl.offsetWidth;
+        mainEl.classList.add("enter");
+        if (P.screen === "SCR-B04-01") tweenInts(".kpi-num[data-count]");
+      }
+      document.getElementById("modalRoot").innerHTML = renderModal(db);
+      renderDrawer(db);
+    }
+
+    window.addEventListener("storage", () => {
+      const db = ABC_DB.load();
+      if (db.applications.length > P.lastAppCount) {
+        const newest = db.applications[0];
+        toast(`Hồ sơ mới ${newest ? newest.id : ""} vừa đồng bộ từ ABC Mobile`);
+      }
+      P.lastAppCount = db.applications.length;
+      render();
+    });
+    const h = location.hash.replace("#", "");
+    if (h) P.screen = h;
+    render();
+  </script>
+</body>
+</html>

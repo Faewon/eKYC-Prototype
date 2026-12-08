@@ -1,0 +1,2220 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>ABC Mobile — Ngân hàng số ABC Bank</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    body.embedded {
+      padding: 0;
+      background: var(--surface);
+      min-height: 100%;
+      justify-content: flex-start;
+    }
+    body.embedded .top-switch { display: none; }
+    body.embedded .phone {
+      width: 100%;
+      height: 100vh;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .top-switch {
+      width: 392px;
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .top-switch a {
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .top-switch a:hover { color: var(--ink-1); }
+
+    .phone {
+      width: 392px;
+      height: 844px;
+      max-width: 100%;
+      background: var(--surface);
+      border-radius: 40px;
+      border: 8px solid #111827;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .phone.dark { background: #0B0D14; color: #EEF0F5; }
+
+    @media (max-width: 440px) {
+      body { padding: 0; background: #FFFFFF; }
+      .top-switch { display: none; }
+      .phone { width: 100vw; height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
+    }
+
+    .status-bar {
+      height: 40px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+      flex: none;
+    }
+    .phone.dark .status-bar { color: #A3A9B8; }
+
+    .app-bar {
+      height: 48px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--hairline);
+      flex: none;
+      background: var(--surface);
+    }
+    .phone.dark .app-bar { background: transparent; border-bottom-color: rgba(238, 240, 245, 0.08); color: #EEF0F5; }
+    .app-bar-title { font-size: 15px; font-weight: 500; text-align: center; flex: 1; }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--r-ctrl);
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .icon-btn:hover { background: var(--raised); color: var(--ink-1); }
+    .phone.dark .icon-btn { color: #A3A9B8; }
+    .phone.dark .icon-btn:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+
+    .bell-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--err);
+    }
+
+    .stepper {
+      padding: 12px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline);
+      flex: none;
+    }
+    .stepper-bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 8px; }
+    .stepper-seg { height: 4px; border-radius: 2px; background: var(--raised); }
+    .stepper-seg.done { background: var(--ok); }
+    .stepper-seg.current { background: var(--accent); }
+    .stepper-label { font-size: 12px; color: var(--ink-3); }
+
+    .phone-body { flex: 1; overflow-y: auto; padding: 20px; }
+    .phone-footer {
+      flex: none;
+      padding: 12px 20px 24px;
+      background: var(--surface);
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .phone.dark .phone-footer { background: #0B0D14; border-top-color: rgba(238, 240, 245, 0.08); }
+
+    .m-h1 { font-size: 24px; font-weight: 500; line-height: 1.25; margin: 0 0 8px; letter-spacing: -0.015em; }
+    .m-sub { font-size: 14px; color: var(--ink-2); margin: 0 0 20px; line-height: 1.5; }
+    .m-sec {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      margin: 20px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Welcome card surface */
+    .welcome-panel {
+      background: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .step-list { display: flex; flex-direction: column; gap: 12px; }
+    .step-row { display: flex; align-items: flex-start; gap: 12px; }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--raised);
+      color: var(--ink-1);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      margin-top: 2px;
+    }
+
+    .cond-card {
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+      background: var(--surface);
+    }
+    .cond-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--r-ctrl);
+      background: var(--raised);
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    .kv-card {
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 13px;
+    }
+    .kv-row:last-child { border-bottom: 0; }
+    .kv-k { color: var(--ink-2); flex: none; }
+    .kv-v { font-weight: 500; color: var(--ink-1); text-align: right; word-break: break-word; }
+
+    .phone-input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-ctrl);
+      height: 48px;
+      padding: 0 12px;
+      gap: 12px;
+      background: var(--surface);
+    }
+    .phone-input-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(11, 79, 143, 0.1);
+    }
+    .phone-prefix { font-weight: 500; font-size: 14px; color: var(--ink-2); padding-right: 12px; border-right: 1px solid var(--hairline); }
+    .phone-input-wrap input { border: 0; outline: none; font-size: 16px; font-weight: 500; width: 100%; background: transparent; color: var(--ink-1); }
+
+    .sms-banner {
+      position: absolute;
+      top: 44px;
+      left: 16px;
+      right: 16px;
+      background: #111827;
+      color: #EEF0F5;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 12px;
+      box-shadow: var(--shadow-md);
+      z-index: 20;
+      cursor: pointer;
+    }
+    .push-banner {
+      position: absolute;
+      top: 44px;
+      left: 14px;
+      right: 14px;
+      background: var(--surface);
+      color: var(--ink-1);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-md);
+      z-index: 50;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      transform: translateY(-16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 280ms var(--ease), opacity 220ms var(--ease);
+    }
+    .push-banner.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .push-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    /* Camera viewfinder (quiet corner brackets, no infinite animation) */
+    .cam-frame {
+      width: 304px;
+      height: 192px;
+      margin: 24px auto 16px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(238, 240, 245, 0.35);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .cam-frame.ok { border-color: #4CC38A; }
+    .face-oval {
+      width: 224px;
+      height: 280px;
+      margin: 20px auto;
+      border-radius: 50%;
+      border: 2px solid #4CC38A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(76, 195, 138, 0.05);
+    }
+    .shutter-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      border: 3px solid rgba(238, 240, 245, 0.35);
+      background: #FFFFFF;
+      margin: 0 auto;
+      cursor: pointer;
+      display: block;
+      transition: transform 120ms var(--ease);
+    }
+    .shutter-btn:active { transform: scale(0.96); }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 2.5px solid var(--raised);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 900ms linear infinite;
+      margin: 24px auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .terms-box {
+      height: 200px;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 13px;
+      color: var(--ink-2);
+      margin-bottom: 12px;
+    }
+    .terms-box h4 { font-size: 13px; font-weight: 500; margin: 12px 0 4px; color: var(--ink-1); }
+    .terms-box h4:first-child { margin-top: 0; }
+    .chk-row { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--ink-1); margin-bottom: 10px; cursor: pointer; }
+    .chk-row input { margin-top: 2px; width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
+
+    .res-box {
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid var(--hairline);
+      background: var(--bg);
+    }
+    .res-box.ok { background: var(--ok-tint); border-color: rgba(21, 128, 61, 0.16); }
+    .res-box.warn { background: var(--warn-tint); border-color: rgba(180, 83, 9, 0.16); }
+    .res-box.err { background: var(--err-tint); border-color: rgba(220, 38, 38, 0.16); }
+    .acct-display {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--ink-1);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      padding: 10px 14px;
+      border-radius: var(--r-ctrl);
+      margin: 12px 0 8px;
+      display: inline-block;
+    }
+
+    .app-card {
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      background: var(--surface);
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+    .app-card:hover { background: var(--bg); border-color: var(--hairline-strong); }
+
+    /* 3D Flip Physical Card */
+    .card-scene {
+      perspective: 1000px;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+    .card-flipper {
+      position: relative;
+      width: 100%;
+      height: 184px;
+      transform-style: preserve-3d;
+      transition: transform 520ms var(--ease);
+    }
+    .card-flipper.flipped { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      padding: 20px;
+      color: #F5F7FA;
+      background: linear-gradient(145deg, #162235 0%, #0E1726 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 28px rgba(17, 24, 39, 0.18);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: opacity 120ms var(--ease) 140ms;
+    }
+    .card-front { transform: rotateY(0deg) translateZ(1px); }
+    .card-back { transform: rotateY(180deg) translateZ(1px); padding: 0; }
+    .card-face.locked { filter: grayscale(0.65); }
+    .card-flipper.flipped .card-front { opacity: 0; pointer-events: none; transition-delay: 0ms; }
+    .card-flipper:not(.flipped) .card-back { opacity: 0; pointer-events: none; transition-delay: 0ms; }
+    .mag-stripe { height: 36px; background: #070B12; margin-top: 20px; }
+    .back-body { padding: 14px 20px 18px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; position: relative; z-index: 1; }
+    .cvv-strip {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .tx-row { cursor: pointer; transition: background-color 120ms var(--ease); border-radius: 8px; padding: 12px 6px; margin: 0 -6px; }
+    .tx-row:hover { background: var(--bg); }
+    .tx-scroll-box {
+      max-height: 236px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--hairline-strong) transparent;
+    }
+    .cam-flash {
+      position: absolute;
+      inset: 0;
+      background: #FFFFFF;
+      pointer-events: none;
+      z-index: 40;
+      animation: shutterFlash 220ms var(--ease) forwards;
+    }
+    .check-draw {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 0;
+      animation: drawCheck 420ms var(--ease) both;
+    }
+    .live-bar-fill {
+      height: 100%;
+      background: #4CC38A;
+      transform-origin: left center;
+      transition: transform 320ms var(--ease);
+    }
+    .physical-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 88% 14%, rgba(11, 79, 143, 0.35), transparent 55%);
+      pointer-events: none;
+    }
+    .physical-card.locked {
+      filter: grayscale(0.65);
+      opacity: 0.86;
+    }
+    .tx-filter {
+      display: inline-flex;
+      background: var(--raised);
+      padding: 2px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+    .tx-f-btn {
+      border: 0;
+      background: transparent;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .tx-f-btn.active { background: var(--surface); color: var(--ink-1); box-shadow: var(--shadow-sm); }
+    .preset-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .pot-card {
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      margin-bottom: 8px;
+    }
+    .pot-bar { height: 6px; border-radius: 3px; background: var(--raised); overflow: hidden; margin: 8px 0; }
+    .pot-bar-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 260ms var(--ease); }
+    .cash-bar { height: 8px; border-radius: 4px; background: var(--raised); overflow: hidden; display: flex; margin: 8px 0 6px; }
+    .contact-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+    .c-chip {
+      flex: none;
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg);
+      color: var(--ink-1);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .c-chip:hover { border-color: var(--accent); }
+    .range-slider { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .tab-bar {
+      flex: none;
+      height: 60px;
+      background: var(--surface);
+      border-top: 1px solid var(--hairline);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 0 8px 6px;
+      position: relative;
+    }
+    .tab-item {
+      border: 0;
+      background: transparent;
+      color: var(--ink-3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      position: relative;
+      padding-top: 6px;
+      transition: color 140ms var(--ease), transform 120ms var(--ease);
+    }
+    .tab-item:active { transform: scale(0.95); }
+    .tab-item:hover { color: var(--ink-1); }
+    .tab-item.active { color: var(--accent); }
+    .tab-item::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 24px;
+      height: 2px;
+      border-radius: 0 0 2px 2px;
+      background: var(--accent);
+      transform: translateX(-50%) scaleX(0);
+      transition: transform 220ms var(--ease);
+    }
+    .tab-item.active::before { transform: translateX(-50%) scaleX(1); }
+    .cat-row {
+      padding: 10px 6px;
+      margin: 0 -6px;
+      border-bottom: 1px solid var(--hairline);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 120ms var(--ease);
+    }
+    .cat-row:hover { background: var(--bg); }
+    .cat-row:last-child { border-bottom: 0; }
+    .pots-hero { padding: 4px 0 20px; border-bottom: 1px solid var(--hairline); margin-bottom: 16px; }
+    .pot-row-card {
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--surface);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+    .pot-row-card:hover { background: var(--bg); border-color: var(--hairline-strong); }
+    .pot-ring { width: 44px; height: 44px; position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+    .pot-ring svg { transform: rotate(-90deg); }
+    .pot-ring-pct { position: absolute; font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--ink-1); }
+    .cf-card {
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 20px;
+      background: var(--surface);
+      margin-bottom: 20px;
+    }
+    .cf-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding-top: 14px;
+      margin-top: 14px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    /* Profile Identity Header, Grouped Lists & Native Toggle Switch */
+    .id-header {
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 16px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+    .id-header:hover { background: var(--bg); border-color: var(--hairline-strong); }
+    .id-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-tint);
+      color: var(--accent);
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+    .grp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 120ms var(--ease);
+    }
+    .grp-row:last-child { border-bottom: 0; }
+    .grp-row:hover { background: var(--bg); }
+    .grp-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .grp-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--raised);
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+    .grp-right { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-3); flex: none; }
+    .switch {
+      width: 40px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--raised);
+      border: 1px solid var(--hairline-strong);
+      position: relative;
+      cursor: pointer;
+      transition: background-color 180ms var(--ease), border-color 180ms var(--ease);
+      flex: none;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      transition: transform 180ms var(--ease);
+    }
+    .switch.on { background: var(--accent); border-color: var(--accent); }
+    .switch.on::after { transform: translateX(16px); }
+    .pc-brand { font-size: 13px; font-weight: 500; color: rgba(245, 247, 250, 0.9); }
+    .pc-type { font-size: 12px; color: rgba(245, 247, 250, 0.65); }
+    .pc-mid { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 16px; position: relative; z-index: 1; }
+    .pc-balance { font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; color: #FFFFFF; }
+    .pc-eye {
+      width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06); color: #EEF0F5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .pc-foot { display: flex; justify-content: space-between; align-items: flex-end; position: relative; z-index: 1; }
+    .pc-num { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.06em; color: rgba(245, 247, 250, 0.85); }
+    .pc-holder { font-size: 12px; color: rgba(245, 247, 250, 0.7); margin-top: 2px; }
+
+    .bank-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+    .ba-btn {
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 12px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-1);
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+    .ba-btn:hover { background: var(--bg); border-color: var(--hairline-strong); }
+    .ba-ico { width: 32px; height: 32px; border-radius: 8px; background: var(--raised); color: var(--ink-2); display: flex; align-items: center; justify-content: center; }
+
+    .tx-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hairline); font-size: 13px; }
+    .tx-row:last-child { border-bottom: 0; }
+
+    .sheet-bg { position: absolute; inset: 0; background: rgba(17, 24, 39, 0.48); display: flex; align-items: flex-end; z-index: 30; }
+    .sheet { width: 100%; background: var(--surface); color: var(--ink-1); border-radius: 20px 20px 0 0; padding: 12px 20px 24px; }
+    .sheet-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--raised); margin: 0 auto 16px; }
+  </style>
+</head>
+<body>
+  <div class="top-switch">
+    <a href="index.html"><span class="ico" id="icoBack"></span>Tổng quan sản phẩm</a>
+    <a href="website.html" target="_blank">Operations Portal<span class="ico" id="icoExt"></span></a>
+  </div>
+  <div class="phone" id="phone"></div>
+  <div class="toast" id="toast"></div>
+
+  <script src="icons.js"></script>
+  <script src="app-db.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    if (params.get("embed") === "1") document.body.classList.add("embedded");
+    document.getElementById("icoBack").innerHTML = icon("chevronLeft", 16);
+    document.getElementById("icoExt").innerHTML = icon("arrowUpRight", 16);
+
+    const APP = {
+      view: params.get("view") || "welcome",
+      navDir: "enter",
+      shouldAnim: true,
+      prevBalance: null,
+      flashCam: false,
+      phone: "",
+      otpCode: "",
+      otpInput: "",
+      otpSec: 120,
+      otpTimer: null,
+      otpErr: "",
+      otpNext: "draft_ok",
+      eligible: false,
+      currentAppId: null,
+      livenessStep: 0,
+      form: {
+        fullName: "TRẦN GIA BẢO",
+        dob: "15/08/1998",
+        cccd: "001098055123",
+        permAddress: "Số 28 Nguyễn Chí Thanh, Đống Đa, Hà Nội",
+        contactAddress: "Số 28 Nguyễn Chí Thanh, Đống Đa, Hà Nội",
+        email: "giabao.tran@gmail.com",
+        job: "Nhân viên văn phòng",
+        company: "Công ty Cổ phần Công nghệ ABC",
+        position: "Chuyên viên",
+        purpose: "Nhận lương",
+        forceReview: false,
+      },
+      idConfirmed: false,
+      t1: false, t2: false, t3: false,
+      sheet: null,
+      loggedInAppId: params.get("view") === "bank_home" ? "APP-20261201-000123" : null,
+      hideBalance: true,
+      loginPhone: "0912345678",
+      loginPass: "AbcBank@2026",
+      loginErr: "",
+      transferTo: "1019 998 812 — Nguyễn Minh Đức",
+      transferAmt: "500000",
+      transferMemo: "Thanh toán chi phí",
+      topUpSrc: "Thẻ liên kết Vietcombank *4821",
+      topUpAmt: "2000000",
+      txFilter: "all",
+      cardFlipped: false,
+      showCvv: false,
+      showVCard: false,
+      selectedTx: null,
+      newPotName: "",
+      newPotTarget: "10000000",
+      activePotId: null,
+      potMoveAmt: "1000000",
+      activeCat: null,
+      biometricOn: true,
+      pushNotiOn: true,
+      pushData: null,
+      lastNotiCount: ABC_DB.load().notifications.length,
+      devices: [
+        { id: "DEV-1", name: "iPhone 15 Pro · Thiết bị này", meta: "Hà Nội · Đang hoạt động", current: true },
+        { id: "DEV-2", name: "iPad Air (Safari)", meta: "Hà Nội · 2 ngày trước", current: false },
+      ],
+      suppAddr: "",
+      suppNote: "",
+      suppRetake: false,
+      cancelReason: "Không còn nhu cầu mở tài khoản",
+    };
+
+    const EMV_CHIP = `<svg width="34" height="24" viewBox="0 0 34 24" fill="none" aria-hidden="true"><rect x="0.5" y="0.5" width="33" height="23" rx="4.5" fill="#D6C28F" stroke="#B79E62"/><path d="M11 0.5V23.5M23 0.5V23.5M0.5 8.5H11M23 8.5H33.5M0.5 15.5H11M23 15.5H33.5" stroke="#9D8348" stroke-width="0.9"/></svg>`;
+    const SVG_CHECK_ANIM = `<svg width="44" height="44" viewBox="0 0 44 44" fill="none" style="display:block;margin:0 0 12px" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#ECFDF3" stroke="rgba(21,128,61,0.22)"/><path class="check-draw" d="M14 22.5L19.5 28L30.5 16.5" stroke="#15803D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+    function tweenBalance(el, from, to) {
+      if (!el) return;
+      const start = performance.now();
+      const dur = 420;
+      const ease = t => 1 - Math.pow(1 - t, 3);
+      function tick(now) {
+        const p = Math.min(1, (now - start) / dur);
+        const val = Math.round(from + (to - from) * ease(p));
+        el.textContent = val.toLocaleString("vi-VN") + " VND";
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function bindCardTilt() {
+      const card = document.querySelector(".physical-card");
+      if (!card) return;
+      card.addEventListener("pointermove", e => {
+        const r = card.getBoundingClientRect();
+        const dx = (e.clientX - r.left) / r.width - 0.5;
+        const dy = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(700px) rotateX(${(-dy * 4).toFixed(2)}deg) rotateY(${(dx * 5).toFixed(2)}deg)`;
+      });
+      card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+    }
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._mt);
+      window._mt = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    function showPush(title, body) {
+      if (!APP.pushNotiOn) return;
+      APP.pushData = { title, body };
+      renderPush();
+      clearTimeout(window._pushT);
+      window._pushT = setTimeout(() => {
+        APP.pushData = null;
+        renderPush();
+      }, 4200);
+    }
+
+    function renderPush() {
+      const phone = document.getElementById("phone");
+      if (!phone) return;
+      let el = phone.querySelector(".push-banner");
+      if (!el) {
+        el = document.createElement("div");
+        el.className = "push-banner";
+        el.onclick = () => {
+          APP.pushData = null;
+          renderPush();
+          nav("noti");
+        };
+        phone.appendChild(el);
+      }
+      if (!APP.pushData) {
+        el.classList.remove("show");
+        return;
+      }
+      el.innerHTML = `
+        <span class="push-ico">A</span>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+            <span style="font-weight:500;color:var(--ink-1);">${APP.pushData.title}</span>
+            <span style="font-size:11px;color:var(--ink-3);">Bây giờ</span>
+          </div>
+          <div style="font-size:12px;color:var(--ink-2);margin-top:2px;line-height:1.4;">${APP.pushData.body}</div>
+        </div>`;
+      requestAnimationFrame(() => el.classList.add("show"));
+    }
+
+    function nav(v, sheet = null, dir = "fwd") {
+      if (v !== "otp") clearInterval(APP.otpTimer);
+      APP.shouldAnim = (v !== APP.view);
+      APP.navDir = dir === "back" ? "anim-back" : "anim-fwd";
+      APP.view = v;
+      APP.sheet = sheet;
+      render();
+      APP.shouldAnim = false;
+    }
+
+    function statusBar() {
+      const d = new Date();
+      const t = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      return `<div class="status-bar"><span class="mono">${t}</span><span class="mono">5G · 100%</span></div>`;
+    }
+
+    function appBar(title, backFn, rightHtml = `<span style="width:36px"></span>`) {
+      const backCall = backFn.replace(/\)$/, ", null, 'back')");
+      return `
+        <div class="app-bar">
+          <button class="icon-btn" onclick="${backCall}" aria-label="Quay lại">${icon("chevronLeft", 18)}</button>
+          <div class="app-bar-title">${title}</div>
+          ${rightHtml}
+        </div>`;
+    }
+
+    function stepper(step, label) {
+      const segs = [1, 2, 3, 4, 5].map(i => `<div class="stepper-seg ${i < step ? "done" : i === step ? "current" : ""}"></div>`).join("");
+      return `<div class="stepper"><div class="stepper-bars">${segs}</div><div class="stepper-label">Bước ${step}/5 · ${label}</div></div>`;
+    }
+
+    function bellBtn(phone) {
+      const db = ABC_DB.load();
+      const unread = db.notifications.some(n => (!phone || n.phone === phone) && n.unread);
+      return `<button class="icon-btn" onclick="nav('noti')" aria-label="Thông báo">${icon("bell", 18)}${unread ? `<span class="bell-dot"></span>` : ""}</button>`;
+    }
+
+    function bottomTabs(activeView) {
+      const tabs = [
+        ["bank_home", "Trang chủ", "creditCard"],
+        ["pots", "Tiết kiệm", "target"],
+        ["insights", "Thống kê", "barChart"],
+        ["profile", "Cá nhân", "user"],
+      ];
+      return `
+        <nav class="tab-bar" aria-label="Điều hướng chính">
+          ${tabs.map(([v, lbl, ic]) => `
+            <button class="tab-item ${activeView === v ? "active" : ""}" onclick="nav('${v}', null, 'fwd')">
+              ${icon(ic, 18)}
+              <span>${lbl}</span>
+            </button>`).join("")}
+        </nav>`;
+    }
+
+    function statusTag(st) {
+      const map = {
+        COMPLETED: ["ok", "Hoàn tất"],
+        UNDER_REVIEW: ["warn", "Đang kiểm tra"],
+        NEED_MORE_INFO: ["warn", "Cần bổ sung"],
+        PENDING_CORE_CONFIRMATION: ["warn", "Chờ Core Banking"],
+        REJECTED: ["err", "Chưa chấp thuận"],
+        CANCELLED: ["", "Đã hủy"],
+        DRAFT: ["accent", "Đang khai báo"],
+      };
+      const [dot, label] = map[st] || ["", st];
+      return `<span class="status-tag"><span class="s-dot ${dot}"></span>${label}</span>`;
+    }
+
+    function fmtAcct(num) {
+      if (!num) return "—";
+      const clean = String(num).replace(/\s+/g, "");
+      return clean.replace(/(\d{4})(\d{3})(\d+)/, "$1 $2 $3");
+    }
+
+    function startOtp(phone, nextView) {
+      APP.phone = phone;
+      APP.otpCode = String(Math.floor(100000 + Math.random() * 900000));
+      APP.otpInput = "";
+      APP.otpErr = "";
+      APP.otpNext = nextView;
+      const db = ABC_DB.load();
+      APP.otpSec = db.params.OTP_TTL_SEC || 120;
+      clearInterval(APP.otpTimer);
+      APP.otpTimer = setInterval(() => {
+        APP.otpSec = Math.max(0, APP.otpSec - 1);
+        const el = document.getElementById("otpClock");
+        if (el) {
+          el.textContent = `${String(Math.floor(APP.otpSec / 60)).padStart(2, "0")}:${String(APP.otpSec % 60).padStart(2, "0")}`;
+        }
+        if (APP.otpSec === 0) clearInterval(APP.otpTimer);
+      }, 1000);
+      APP.shouldAnim = true;
+      APP.navDir = "anim-fwd";
+      APP.view = "otp";
+      render();
+      APP.shouldAnim = false;
+    }
+
+    function renderView() {
+      const v = APP.view;
+      const db = ABC_DB.load();
+      const phoneEl = document.getElementById("phone");
+      phoneEl.classList.toggle("dark", v === "cam_front" || v === "cam_back" || v === "cam_face");
+
+      if (v === "welcome") {
+        return `
+          ${statusBar()}
+          <div class="phone-body">
+            <div style="margin-bottom:24px;">
+              <div class="abc-logo"><span class="abc-logo-mark">A</span><span class="abc-logo-word">ABC <span>Bank</span></span></div>
+            </div>
+            <h1 class="m-h1">Mở tài khoản thanh toán trực tuyến</h1>
+            <p class="m-sub">Hoàn tất định danh eKYC bằng CCCD gắn chip trong khoảng 10 phút, sử dụng ngay số tài khoản trên ABC Mobile.</p>
+            <div class="welcome-panel">
+              <div class="step-list ${APP.shouldAnim ? "stagger" : ""}">
+                <div class="step-row"><span class="step-num">01</span><div><div style="font-weight:500;">Xác thực số điện thoại</div><div style="font-size:12px;color:var(--ink-2)">Nhận mã OTP qua tin nhắn SMS chính chủ</div></div></div>
+                <div class="step-row"><span class="step-num">02</span><div><div style="font-weight:500;">Định danh eKYC hai lớp</div><div style="font-size:12px;color:var(--ink-2)">Chụp CCCD gắn chip và xác thực khuôn mặt</div></div></div>
+                <div class="step-row"><span class="step-num">03</span><div><div style="font-weight:500;">Nhận số tài khoản và giao dịch</div><div style="font-size:12px;color:var(--ink-2)">Kích hoạt dịch vụ trực tiếp trên ứng dụng</div></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="phone-footer">
+            <button class="btn btn-lg btn-primary" onclick="APP.eligible=false;nav('eligible')">Mở tài khoản ngay</button>
+            <button class="btn btn-lg btn-secondary" onclick="nav('track_auth')">Tra cứu hoặc tiếp tục hồ sơ</button>
+            <button class="btn btn-ghost" onclick="APP.loginErr='';nav('login')">Đăng nhập ABC Mobile</button>
+          </div>`;
+      }
+
+      if (v === "login") {
+        return `
+          ${statusBar()}
+          ${appBar("Đăng nhập", "nav('welcome')")}
+          <div class="phone-body">
+            <div style="margin:8px 0 24px;">
+              <h1 class="m-h1">ABC Mobile</h1>
+              <p class="m-sub" style="margin-bottom:0;">Đăng nhập bằng số điện thoại đã kích hoạt dịch vụ</p>
+            </div>
+            <div class="field"><label>Số điện thoại</label><input class="input mono" value="${APP.loginPhone}" oninput="APP.loginPhone=this.value"></div>
+            <div class="field"><label>Mật khẩu</label><input class="input" type="password" value="${APP.loginPass}" oninput="APP.loginPass=this.value"></div>
+            ${APP.loginErr ? `<div class="alert alert-danger" style="margin-bottom:16px;">${APP.loginErr}</div>` : ""}
+            <div class="alert alert-info">Tài khoản sẵn có: <span class="mono">0912345678</span> / <span class="mono">AbcBank@2026</span></div>
+          </div>
+          <div class="phone-footer">
+            <button class="btn btn-lg btn-primary" onclick="doLogin()">Đăng nhập</button>
+          </div>`;
+      }
+
+      if (v === "bank_home") {
+        const acct = db.applications.find(a => a.id === APP.loggedInAppId) || db.applications.find(a => a.activated);
+        if (!acct) { nav("welcome"); return ""; }
+        APP.loggedInAppId = acct.id;
+        const allTxs = acct.transactions || [];
+        const txs = APP.txFilter === "all" ? allTxs : allTxs.filter(t => t.type === APP.txFilter);
+        return `
+          ${statusBar()}
+          <div class="app-bar">
+            <div class="abc-logo" style="padding-left:8px;"><span class="abc-logo-mark">A</span><span class="abc-logo-word">ABC <span>Mobile</span></span></div>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <button class="icon-btn" onclick="ABC_THEME.toggle();render()" aria-label="Đổi giao diện sáng tối">${icon(ABC_THEME.get() === "dark" ? "sun" : "moon", 16)}</button>
+              ${bellBtn(acct.phone)}
+            </div>
+          </div>
+          <div class="phone-body">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <div style="font-size:15px;font-weight:500;">Tài khoản thanh toán</div>
+              <span class="status-tag"><span class="s-dot ${acct.cardLocked ? "err" : "ok"}"></span>${acct.cardLocked ? "Thẻ đang khóa" : `<span class="mono">${acct.id.slice(-6)}</span>`}</span>
+            </div>
+
+            <div class="card-scene" onclick="flipCard()">
+              <div class="card-flipper ${APP.cardFlipped ? "flipped" : ""}" id="cardFlipper">
+                <div class="card-face card-front ${acct.cardLocked ? "locked" : ""}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;">
+                    <span class="pc-brand">ABC Bank</span>
+                    <span class="pc-type">${acct.cardLocked ? "Tạm khóa thẻ" : "Chạm để lật thẻ"}</span>
+                  </div>
+                  <div class="pc-mid" style="margin:8px 0;">
+                    <div>
+                      <div style="font-size:12px;color:rgba(245,247,250,0.65);margin-bottom:4px;">Số dư khả dụng</div>
+                      <div class="pc-balance" id="balNum">${APP.hideBalance ? "•••••••• VND" : Number(acct.balance || 0).toLocaleString("vi-VN") + " VND"}</div>
+                    </div>
+                    <button class="pc-eye" onclick="event.stopPropagation();APP.hideBalance=!APP.hideBalance;render()" aria-label="Ẩn hoặc hiện số dư">${icon(APP.hideBalance ? "eye" : "eyeOff", 16)}</button>
+                  </div>
+                  <div class="pc-foot">
+                    <div>
+                      <div class="pc-num">${APP.hideBalance ? "•••• ••• " + String(acct.accountNumber || "").slice(-3) : fmtAcct(acct.accountNumber)}</div>
+                      <div class="pc-holder">${acct.fullName}</div>
+                    </div>
+                    ${EMV_CHIP}
+                  </div>
+                </div>
+
+                <div class="card-face card-back ${acct.cardLocked ? "locked" : ""}">
+                  <div class="mag-stripe"></div>
+                  <div class="back-body">
+                    <div class="cvv-strip" onclick="event.stopPropagation()">
+                      <span style="color:rgba(245,247,250,0.7);">Hiệu lực <span class="mono" style="color:#fff;">12/30</span></span>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <span style="color:rgba(245,247,250,0.7);">CVV <span class="mono" style="color:#fff;">${APP.showCvv ? "482" : "•••"}</span></span>
+                        <button class="pc-eye" style="width:26px;height:26px;" onclick="APP.showCvv=!APP.showCvv;render()" aria-label="Hiện CVV">${icon(APP.showCvv ? "eyeOff" : "eye", 14)}</button>
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                      <span class="mono" style="font-size:12px;color:rgba(245,247,250,0.8);">${APP.hideBalance ? "•••• ••• " + String(acct.accountNumber || "").slice(-3) : fmtAcct(acct.accountNumber)}</span>
+                      <button class="btn btn-sm" style="height:28px;background:rgba(255,255,255,0.14);color:#fff;border:0;font-size:12px;" onclick="event.stopPropagation();copyText('${acct.accountNumber}','Đã sao chép số tài khoản')">${icon("copy", 13)}Sao chép</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bank-actions">
+              <button class="ba-btn" onclick="if(${!!acct.cardLocked}){toast('Mở khóa thẻ để chuyển tiền');return;}nav('bank_home','transfer')"><span class="ba-ico">${icon("send", 16)}</span>Chuyển tiền</button>
+              <button class="ba-btn" onclick="nav('bank_home','topup')"><span class="ba-ico">${icon("plus", 16)}</span>Nạp tiền</button>
+              <button class="ba-btn" onclick="nav('bank_home','qr')"><span class="ba-ico">${icon("qr", 16)}</span>Mã QR</button>
+              <button class="ba-btn" onclick="doToggleLock()"><span class="ba-ico">${icon(acct.cardLocked ? "unlock" : "lock", 16)}</span>${acct.cardLocked ? "Mở thẻ" : "Khóa thẻ"}</button>
+            </div>
+
+            <div class="m-sec">Tóm tắt nhanh</div>
+            <div class="kv-card">
+              <div class="kv-row" style="cursor:pointer;" onclick="nav('insights')">
+                <span class="kv-k" style="display:inline-flex;align-items:center;gap:8px;">${icon("barChart", 15)}Lịch sử giao dịch và dòng tiền</span>
+                <span class="kv-v" style="color:var(--accent);">${allTxs.length} giao dịch →</span>
+              </div>
+              <div class="kv-row" style="cursor:pointer;" onclick="nav('pots')">
+                <span class="kv-k" style="display:inline-flex;align-items:center;gap:8px;">${icon("target", 15)}Hũ mục tiêu tiết kiệm</span>
+                <span class="kv-v" style="color:var(--accent);">${(acct.pots || []).length} hũ →</span>
+              </div>
+            </div>
+          </div>
+          ${bottomTabs("bank_home")}`;
+      }
+
+      if (v === "pots") {
+        const acct = db.applications.find(a => a.id === APP.loggedInAppId);
+        if (!acct) { nav("welcome"); return ""; }
+        const pots = acct.pots || [];
+        const totalSaved = pots.reduce((s, p) => s + (p.saved || 0), 0);
+        const totalTarget = pots.reduce((s, p) => s + (p.target || 0), 0);
+        const overallPct = totalTarget ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0;
+        const R = 18, C = 2 * Math.PI * R;
+        return `
+          ${statusBar()}
+          <div class="app-bar">
+            <span style="width:72px"></span>
+            <div class="app-bar-title">Tiết kiệm</div>
+            <div style="display:flex;align-items:center;gap:2px;">
+              <button class="icon-btn" onclick="APP.hideBalance=!APP.hideBalance;render()" aria-label="Ẩn hoặc hiện số tiền">${icon(APP.hideBalance ? "eye" : "eyeOff", 17)}</button>
+              <button class="icon-btn" onclick="APP.newPotName='';nav('pots','new_pot')" aria-label="Tạo hũ mới">${icon("plus", 18)}</button>
+            </div>
+          </div>
+          <div class="phone-body">
+            <div class="pots-hero">
+              <div style="font-size:12px;color:var(--ink-3);margin-bottom:6px;">Tổng tích lũy</div>
+              <div class="mono" style="font-size:28px;font-weight:500;line-height:1.1;letter-spacing:-0.02em;color:var(--ink-1);">${APP.hideBalance ? "•••••••• VND" : totalSaved.toLocaleString("vi-VN") + " VND"}</div>
+              <div class="pot-bar" style="height:4px;margin:14px 0 8px;"><div class="pot-bar-fill" style="width:${overallPct}%"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);">
+                <span>Đạt <span class="mono" style="color:var(--ink-1);font-weight:500;">${overallPct}%</span> / ${totalTarget.toLocaleString("vi-VN")}</span>
+                <span>TK chính: <span class="mono">${APP.hideBalance ? "••••••" : Number(acct.balance || 0).toLocaleString("vi-VN")}</span></span>
+              </div>
+            </div>
+
+            <div class="m-sec" style="margin-top:0;"><span>Các hũ mục tiêu</span><span class="mono" style="font-size:12px;color:var(--ink-3)">${pots.length} hũ</span></div>
+            <div class="${APP.shouldAnim ? "stagger" : ""}">
+              ${pots.map(p => {
+                const pct = Math.min(100, Math.round((p.saved / Math.max(p.target, 1)) * 100));
+                const dash = (C * (1 - pct / 100)).toFixed(1);
+                const rem = Math.max(0, p.target - p.saved);
+                const ringColor = pct >= 100 ? "var(--ok)" : "var(--accent)";
+                return `
+                  <div class="pot-row-card" onclick="APP.activePotId='${p.id}';APP.potMoveAmt='1000000';nav('pots','pot_manage')">
+                    <div class="pot-ring">
+                      <svg width="44" height="44" viewBox="0 0 44 44">
+                        <circle cx="22" cy="22" r="${R}" fill="none" stroke="var(--raised)" stroke-width="2.5"/>
+                        <circle cx="22" cy="22" r="${R}" fill="none" stroke="${ringColor}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${dash}"/>
+                      </svg>
+                      <span class="pot-ring-pct">${pct}%</span>
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                      <div style="font-size:14px;font-weight:500;color:var(--ink-1);">${p.name}</div>
+                      <div class="mono" style="font-size:13px;color:var(--ink-1);margin-top:2px;">${APP.hideBalance ? "•••••• VND" : p.saved.toLocaleString("vi-VN") + " VND"}</div>
+                      <div style="font-size:12px;color:${rem === 0 ? "var(--ok)" : "var(--ink-3)"};margin-top:2px;">${rem === 0 ? "Đã đạt mục tiêu" : "Còn thiếu " + rem.toLocaleString("vi-VN") + " VND"}</div>
+                    </div>
+                    <span class="ico">${icon("chevronRight", 16)}</span>
+                  </div>`;
+              }).join("")}
+            </div>
+          </div>
+          ${bottomTabs("pots")}`;
+      }
+
+      if (v === "insights") {
+        const acct = db.applications.find(a => a.id === APP.loggedInAppId);
+        if (!acct) { nav("welcome"); return ""; }
+        const allTxs = acct.transactions || [];
+        // Exclude internal savings pot transfers so cashflow is not inflated
+        const extTxs = allTxs.filter(t => t.category !== "Tiết kiệm");
+        const sumIn = extTxs.filter(t => t.amount > 0).reduce((s, t) => s + t.amount, 0);
+        const sumOut = extTxs.filter(t => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
+        const net = sumIn - sumOut;
+        const cats = {};
+        extTxs.forEach(t => {
+          const c = t.category || (t.amount >= 0 ? "Thu nhập" : "Chi tiêu");
+          cats[c] = (cats[c] || 0) + Math.abs(t.amount);
+        });
+        const catEntries = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+        const maxCat = Math.max(...catEntries.map(x => x[1]), 1);
+
+        // 5-day compact SVG bar chart (single accent on latest day)
+        const bars = [
+          { d: "T4", inV: 4.2, outV: 1.8 },
+          { d: "T5", inV: 2.0, outV: 2.4 },
+          { d: "T6", inV: 6.5, outV: 3.1 },
+          { d: "T7", inV: 3.0, outV: 1.5 },
+          { d: "CN", inV: Math.max(1, +(sumIn / 1e6).toFixed(1)), outV: Math.max(0.5, +(sumOut / 1e6).toFixed(1)), cur: true },
+        ];
+        const bMax = Math.max(...bars.flatMap(b => [b.inV, b.outV]), 5);
+        const barSvg = `
+          <svg width="100%" height="96" viewBox="0 0 300 96" style="display:block;margin-top:16px;" aria-label="Biểu đồ dòng tiền">
+            <line x1="0" y1="16" x2="300" y2="16" stroke="var(--hairline)" stroke-width="1"/>
+            <line x1="0" y1="46" x2="300" y2="46" stroke="var(--hairline)" stroke-width="1"/>
+            <line x1="0" y1="76" x2="300" y2="76" stroke="var(--hairline)" stroke-width="1"/>
+            ${bars.map((b, i) => {
+              const x0 = 16 + i * 60;
+              const hIn = Math.max(6, Math.round((b.inV / bMax) * 64));
+              const hOut = Math.max(6, Math.round((b.outV / bMax) * 64));
+              const cIn = b.cur ? "var(--accent)" : "#CBD5E1";
+              const cOut = b.cur ? "#64748B" : "#E2E8F0";
+              return `
+                <rect x="${x0}" y="${76 - hIn}" width="12" height="${hIn}" rx="3" fill="${cIn}"/>
+                <rect x="${x0 + 15}" y="${76 - hOut}" width="12" height="${hOut}" rx="3" fill="${cOut}"/>
+                <text x="${x0 + 13}" y="92" text-anchor="middle" fill="var(--ink-3)" font-size="10" font-family="JetBrains Mono, monospace">${b.d}</text>`;
+            }).join("")}
+          </svg>`;
+
+        return `
+          ${statusBar()}
+          <div class="app-bar">
+            <span style="width:36px"></span>
+            <div class="app-bar-title">Thống kê</div>
+            <button class="icon-btn" onclick="APP.hideBalance=!APP.hideBalance;render()" aria-label="Ẩn hoặc hiện số liệu">${icon(APP.hideBalance ? "eye" : "eyeOff", 17)}</button>
+          </div>
+          <div class="phone-body">
+            <div class="cf-card">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <span style="font-size:12px;color:var(--ink-3);">Dòng tiền ròng tháng này</span>
+                <span style="font-size:11px;color:var(--ink-3);">Không tính chuyển nội bộ</span>
+              </div>
+              <div class="mono" style="font-size:28px;font-weight:500;line-height:1.15;letter-spacing:-0.02em;margin-top:6px;color:${net >= 0 ? "var(--ink-1)" : "var(--err)"};">
+                ${APP.hideBalance ? "•••••••• VND" : (net >= 0 ? "+" : "") + net.toLocaleString("vi-VN") + " VND"}
+              </div>
+              ${barSvg}
+              <div class="cf-grid-2">
+                <div>
+                  <div style="font-size:12px;color:var(--ink-3);margin-bottom:2px;">Tiền vào</div>
+                  <div class="mono" style="font-size:14px;font-weight:500;color:var(--ok);">${APP.hideBalance ? "••••••" : "+" + sumIn.toLocaleString("vi-VN") + " VND"}</div>
+                </div>
+                <div>
+                  <div style="font-size:12px;color:var(--ink-3);margin-bottom:2px;">Tiền ra</div>
+                  <div class="mono" style="font-size:14px;font-weight:500;color:var(--ink-1);">${APP.hideBalance ? "••••••" : "-" + sumOut.toLocaleString("vi-VN") + " VND"}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="m-sec"><span>Danh mục</span><span style="font-size:12px;color:var(--ink-3)">Chạm để lọc</span></div>
+            <div class="kv-card" style="padding:6px 16px;">
+              ${catEntries.length ? catEntries.map(([name, val], i) => `
+                <div class="cat-row" onclick="APP.activeCat='${name}';nav('insights','cat_detail')">
+                  <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                    <span style="font-weight:500;">${name}</span>
+                    <span class="mono" style="font-weight:500;">${APP.hideBalance ? "••••••" : val.toLocaleString("vi-VN") + " VND"}</span>
+                  </div>
+                  <div class="pot-bar" style="height:4px;margin:0;"><div class="pot-bar-fill" style="width:${Math.round((val / maxCat) * 100)}%;background:${i === 0 ? "var(--accent)" : "#9CA3AF"};"></div></div>
+                </div>`).join("") : `<div style="padding:16px 0;text-align:center;font-size:13px;color:var(--ink-3);">Chưa có dữ liệu giao dịch</div>`}
+            </div>
+
+            <div class="m-sec">
+              <span>Lịch sử giao dịch</span>
+              <div class="tx-filter">
+                <button class="tx-f-btn ${APP.txFilter === "all" ? "active" : ""}" onclick="APP.txFilter='all';render()">Tất cả</button>
+                <button class="tx-f-btn ${APP.txFilter === "in" ? "active" : ""}" onclick="APP.txFilter='in';render()">Vào</button>
+                <button class="tx-f-btn ${APP.txFilter === "out" ? "active" : ""}" onclick="APP.txFilter='out';render()">Ra</button>
+              </div>
+            </div>
+            ${(() => {
+              const filteredTxs = APP.txFilter === "all" ? allTxs : allTxs.filter(t => t.type === APP.txFilter);
+              return `
+                <div class="kv-card tx-scroll-box" style="padding:4px 16px;">
+                  ${filteredTxs.length ? filteredTxs.map((tx, idx) => `
+                    <div class="tx-row" onclick="openReceipt(${idx})">
+                      <div>
+                        <div style="font-weight:500;">${tx.title}</div>
+                        <div class="mono" style="font-size:12px;color:var(--ink-3)">${tx.at}${tx.category === "Tiết kiệm" ? " · Nội bộ" : tx.category ? " · " + tx.category : ""}</div>
+                      </div>
+                      <span class="mono" style="font-weight:500;color:${tx.category === "Tiết kiệm" ? "var(--ink-2)" : tx.amount >= 0 ? "var(--ok)" : "var(--ink-1)"}">${tx.amount >= 0 ? "+" : ""}${tx.amount.toLocaleString("vi-VN")}</span>
+                    </div>`).join("") : `<div style="padding:16px 0;font-size:13px;color:var(--ink-3);text-align:center;">Không có giao dịch phù hợp</div>`}
+                </div>`;
+            })()}
+          </div>
+          ${bottomTabs("insights")}`;
+      }
+
+      if (v === "profile") {
+        const acct = db.applications.find(a => a.id === APP.loggedInAppId);
+        if (!acct) { nav("welcome"); return ""; }
+        const limM = Math.round((acct.dailyLimit || 50000000) / 1000000);
+        const initials = (acct.fullName || "AB").trim().split(/\s+/).slice(-2).map(w => w[0]).join("");
+        return `
+          ${statusBar()}
+          <div class="app-bar">
+            <span style="width:36px"></span>
+            <div class="app-bar-title">Cá nhân</div>
+            <button class="icon-btn" onclick="nav('settings')" aria-label="Cài đặt ứng dụng">${icon("settings", 18)}</button>
+          </div>
+          <div class="phone-body">
+            <div class="id-header" onclick="nav('profile','kyc_info')">
+              <span class="id-avatar">${initials}</span>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:15px;font-weight:500;color:var(--ink-1);">${acct.fullName}</div>
+                <div style="margin-top:3px;"><span class="status-tag"><span class="s-dot ok"></span>Đã xác minh eKYC · <span class="mono">${acct.cif || "CIF"}</span></span></div>
+              </div>
+              <span class="ico">${icon("chevronRight", 16)}</span>
+            </div>
+
+            <div class="m-sec" style="margin-top:0;">Tài khoản và thẻ</div>
+            <div class="kv-card">
+              <div class="grp-row" onclick="nav('profile','vcard')">
+                <span class="grp-left"><span class="grp-ico">${icon("creditCard", 16)}</span><span>Thẻ ảo thanh toán online</span></span>
+                <span class="grp-right"><span class="mono">•••• ${String((acct.virtualCard && acct.virtualCard.number) || "3098").slice(-4)}</span>${icon("chevronRight", 15)}</span>
+              </div>
+              <div class="grp-row" onclick="nav('profile','limit_sheet')">
+                <span class="grp-left"><span class="grp-ico">${icon("sliders", 16)}</span><span>Hạn mức chuyển khoản</span></span>
+                <span class="grp-right"><span class="mono">${limM}tr / ngày</span>${icon("chevronRight", 15)}</span>
+              </div>
+              <div class="grp-row" onclick="APP.phone='${acct.phone}';nav('track_list')">
+                <span class="grp-left"><span class="grp-ico">${icon("fileText", 16)}</span><span>Hồ sơ mở tài khoản</span></span>
+                <span class="grp-right"><span>Xem danh sách</span>${icon("chevronRight", 15)}</span>
+              </div>
+            </div>
+
+            <div class="m-sec">Bảo mật và thiết bị</div>
+            <div class="kv-card">
+              <div class="grp-row" onclick="APP.biometricOn=!APP.biometricOn;toast(APP.biometricOn?'Đã bật xác thực sinh trắc học':'Đã tắt sinh trắc học');render()">
+                <span class="grp-left"><span class="grp-ico">${icon("shieldCheck", 16)}</span><span>Xác thực sinh trắc học</span></span>
+                <span class="switch ${APP.biometricOn ? "on" : ""}" role="switch" aria-checked="${APP.biometricOn}"></span>
+              </div>
+              <div class="grp-row" onclick="nav('profile','devices_sheet')">
+                <span class="grp-left"><span class="grp-ico">${icon("smartphone", 16)}</span><span>Thiết bị tin cậy</span></span>
+                <span class="grp-right"><span class="mono">${APP.devices.length} thiết bị</span>${icon("chevronRight", 15)}</span>
+              </div>
+              <div class="grp-row" onclick="nav('profile','pass_sheet')">
+                <span class="grp-left"><span class="grp-ico">${icon("lock", 16)}</span><span>Đổi mật khẩu đăng nhập</span></span>
+                <span class="grp-right">${icon("chevronRight", 15)}</span>
+              </div>
+            </div>
+
+            <button class="btn btn-outline" style="width:100%;margin-top:8px;color:var(--err);border-color:rgba(220,38,38,0.22);" onclick="APP.loggedInAppId=null;nav('welcome',null,'back')">${icon("logOut", 15)}Đăng xuất</button>
+            <div style="text-align:center;font-size:11px;color:var(--ink-3);margin-top:14px;">Mã hóa 256-bit · Tuân thủ Nghị định 13/2023/NĐ-CP</div>
+          </div>
+          ${bottomTabs("profile")}`;
+      }
+
+      if (v === "settings") {
+        const isDark = ABC_THEME.get() === "dark";
+        return `
+          ${statusBar()}
+          ${appBar("Cài đặt ứng dụng", "nav('profile')")}
+          <div class="phone-body">
+            <div class="m-sec" style="margin-top:0;">Hiển thị và quyền riêng tư</div>
+            <div class="kv-card">
+              <div class="grp-row" onclick="ABC_THEME.toggle();render()">
+                <span class="grp-left"><span class="grp-ico">${icon(isDark ? "sun" : "moon", 16)}</span><span>Giao diện tối (Dark mode)</span></span>
+                <span class="switch ${isDark ? "on" : ""}" role="switch" aria-checked="${isDark}"></span>
+              </div>
+              <div class="grp-row" onclick="APP.hideBalance=!APP.hideBalance;toast(APP.hideBalance?'Đã bật ẩn số dư mặc định':'Đang hiển thị số dư');render()">
+                <span class="grp-left"><span class="grp-ico">${icon(APP.hideBalance ? "eyeOff" : "eye", 16)}</span><span>Ẩn số dư và số thẻ</span></span>
+                <span class="switch ${APP.hideBalance ? "on" : ""}" role="switch" aria-checked="${APP.hideBalance}"></span>
+              </div>
+            </div>
+
+            <div class="m-sec">Thông báo và ngôn ngữ</div>
+            <div class="kv-card">
+              <div class="grp-row" onclick="APP.pushNotiOn=!APP.pushNotiOn;toast(APP.pushNotiOn?'Đã bật thông báo biến động':'Đã tắt thông báo biến động');render()">
+                <span class="grp-left"><span class="grp-ico">${icon("bell", 16)}</span><span>Thông báo biến động số dư</span></span>
+                <span class="switch ${APP.pushNotiOn ? "on" : ""}" role="switch" aria-checked="${APP.pushNotiOn}"></span>
+              </div>
+              <div class="grp-row" style="cursor:default;">
+                <span class="grp-left"><span class="grp-ico">${icon("userCheck", 16)}</span><span>Ngôn ngữ</span></span>
+                <span class="grp-right">Tiếng Việt</span>
+              </div>
+              <div class="grp-row" style="cursor:default;">
+                <span class="grp-left"><span class="grp-ico">${icon("shieldCheck", 16)}</span><span>Phiên bản ứng dụng</span></span>
+                <span class="grp-right mono">v2.6.0</span>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (v === "eligible") {
+        return `
+          ${statusBar()}
+          ${appBar("Điều kiện mở tài khoản", "nav('welcome')")}
+          <div class="phone-body">
+            <p class="m-sub">Quý khách cần đáp ứng ba điều kiện sau để mở tài khoản trực tuyến:</p>
+            <div class="cond-card"><div class="cond-ico">${icon("userCheck", 16)}</div><div><div style="font-weight:500;margin-bottom:2px;">Công dân Việt Nam từ đủ 18 tuổi</div><div style="font-size:12px;color:var(--ink-2)">Có đầy đủ năng lực hành vi dân sự</div></div></div>
+            <div class="cond-card"><div class="cond-ico">${icon("creditCard", 16)}</div><div><div style="font-weight:500;margin-bottom:2px;">CCCD gắn chip còn hiệu lực</div><div style="font-size:12px;color:var(--ink-2)">Bản gốc rõ nét, không che góc hoặc bị lóa</div></div></div>
+            <div class="cond-card"><div class="cond-ico">${icon("smartphone", 16)}</div><div><div style="font-weight:500;margin-bottom:2px;">Số di động Việt Nam chính chủ</div><div style="font-size:12px;color:var(--ink-2)">Đang hoạt động và nhận được tin nhắn SMS</div></div></div>
+          </div>
+          <div class="phone-footer">
+            <label class="chk-row"><input type="checkbox" ${APP.eligible ? "checked" : ""} onchange="APP.eligible=this.checked;render()"><span>Tôi xác nhận đáp ứng đủ các điều kiện trên</span></label>
+            <button class="btn btn-lg btn-primary" ${APP.eligible ? "" : "disabled"} onclick="nav('phone_input')">Bắt đầu</button>
+          </div>`;
+      }
+
+      if (v === "phone_input") {
+        return `
+          ${statusBar()}
+          ${appBar("Mở tài khoản", "nav('eligible')")}
+          ${stepper(1, "Số điện thoại")}
+          <div class="phone-body">
+            <h1 class="m-h1">Nhập số điện thoại</h1>
+            <p class="m-sub">Số điện thoại dùng để xác thực OTP và nhận thông báo biến động số dư.</p>
+            <div class="field">
+              <label>Số điện thoại di động <span class="req">*</span></label>
+              <div class="phone-input-wrap">
+                <span class="phone-prefix mono">+84</span>
+                <input type="tel" class="mono" value="${APP.phone}" placeholder="0912345678" oninput="APP.phone=this.value.replace(/\\s/g,'')">
+              </div>
+              ${APP.otpErr ? `<div class="field-err">${APP.otpErr}</div>` : ""}
+            </div>
+            <div class="alert alert-info">Mã OTP sẽ được gửi qua SMS. Không chia sẻ mã xác thực cho bất kỳ ai.</div>
+          </div>
+          <div class="phone-footer">
+            <button class="btn btn-lg btn-primary" onclick="validateAndSendOtp('draft_ok')">Tiếp tục</button>
+          </div>`;
+      }
+
+      if (v === "otp") {
+        const m = String(Math.floor(APP.otpSec / 60)).padStart(2, "0");
+        const s = String(APP.otpSec % 60).padStart(2, "0");
+        return `
+          ${statusBar()}
+          <div class="sms-banner enter" onclick="APP.otpInput='${APP.otpCode}';render();toast('Đã điền mã OTP')">
+            <div style="display:flex;justify-content:space-between;color:#9CA3AF;margin-bottom:4px;"><span>ABC Bank · Tin nhắn SMS</span><span>Chạm để điền</span></div>
+            <div>Mã xác thực OTP của Quý khách là <span class="mono" style="color:#FFFFFF;font-weight:500;">${APP.otpCode}</span>, hiệu lực ${APP.otpSec} giây.</div>
+          </div>
+          ${appBar("Xác thực OTP", APP.otpNext === "draft_ok" ? "nav('phone_input')" : "nav('track_auth')")}
+          <div class="phone-body" style="padding-top:52px;">
+            <h1 class="m-h1">Nhập mã xác thực</h1>
+            <p class="m-sub">Mã OTP gồm 6 chữ số đã gửi tới <span class="mono">*******${APP.phone.slice(-3)}</span></p>
+            <div class="field">
+              <input class="input mono" style="height:48px;font-size:20px;text-align:center;letter-spacing:0.25em;font-weight:500;" maxlength="6" value="${APP.otpInput}" placeholder="000000" oninput="APP.otpInput=this.value">
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:12px;">
+              <span style="color:var(--ink-2)">Hết hạn sau <span id="otpClock" class="mono" style="color:var(--ink-1);font-weight:500;">${m}:${s}</span></span>
+              <a href="#" onclick="event.preventDefault();startOtp(APP.phone, APP.otpNext);toast('Đã gửi lại mã OTP')">Gửi lại mã</a>
+            </div>
+            ${APP.otpErr ? `<div class="alert alert-danger">${APP.otpErr}</div>` : ""}
+          </div>
+          <div class="phone-footer">
+            <button class="btn btn-lg btn-primary" onclick="verifyOtp()">Xác nhận</button>
+          </div>`;
+      }
+
+      if (v === "draft_ok") {
+        const app = db.applications.find(a => a.id === APP.currentAppId);
+        return `
+          ${statusBar()}
+          ${appBar("Hồ sơ đăng ký", "nav('welcome')")}
+          ${stepper(2, "Chụp CCCD")}
+          <div class="phone-body">
+            ${SVG_CHECK_ANIM}
+            <h1 class="m-h1">Xác thực số điện thoại thành công</h1>
+            <p class="m-sub">Hồ sơ nháp đã được khởi tạo. Bước tiếp theo là chụp ảnh CCCD gắn chip.</p>
+            <div class="kv-card">
+              <div class="kv-row"><span class="kv-k">Mã hồ sơ</span><span class="kv-v mono">${app ? app.id : ""}</span></div>
+              <div class="kv-row"><span class="kv-k">Số điện thoại</span><span class="kv-v mono">*******${APP.phone.slice(-3)}</span></div>
+              <div class="kv-row"><span class="kv-k">Trạng thái</span><span class="kv-v">${statusTag("DRAFT")}</span></div>
+            </div>
+          </div>
+          <div class="phone-footer">
+            <button class="btn btn-lg btn-primary" onclick="nav('cam_front')">Tiếp tục chụp CCCD</button>
+            <button class="btn btn-ghost" onclick="nav('welcome')">Lưu và thoát</button>
+          </div>`;
+      }
+
+      if (v === "cam_front" || v === "cam_back") {
+        const isBack = v === "cam_back";
+        return `
+          ${statusBar()}
+          ${appBar(isBack ? "Mặt sau CCCD" : "Mặt trước CCCD", isBack ? "nav('cam_front')" : "nav('draft_ok')")}
+          <div class="phone-body" style="text-align:center;">
+            <div style="font-size:15px;font-weight:500;">${isBack ? "Đặt mặt sau CCCD vào trong khung" : "Đặt mặt trước CCCD vào trong khung"}</div>
+            <div class="cam-frame ${isBack ? "ok" : ""}">
+              <span style="color:#A3A9B8;font-size:13px;">${isBack ? "Mặt sau CCCD gắn chip" : "Mặt trước CCCD gắn chip"}</span>
+            </div>
+            <div style="font-size:12px;color:#7A8296;">Đủ ánh sáng, không lóa và hiển thị đủ 4 góc</div>
+          </div>
+          <div class="phone-footer" style="align-items:center;">
+            <button class="shutter-btn" onclick="${isBack ? "triggerShutter(() => runOcr())" : "triggerShutter(() => { toast('Đã ghi nhận mặt trước'); nav('cam_back'); })"}" aria-label="Chụp ảnh"></button>
+            <span style="font-size:12px;color:#7A8296;">Chạm để chụp</span>
+          </div>`;
+      }
+
+      if (v === "ocr_wait") {
+        return `
+          ${statusBar()}
+          ${appBar("Đang xác minh", "nav('cam_front')")}
+          <div class="phone-body" style="text-align:center;padding-top:48px;">
+            <div class="spinner"></div>
+            <h1 class="m-h1">Đang đọc thông tin CCCD</h1>
+            <p class="m-sub">Hệ thống đang trích xuất OCR và kiểm tra hiệu lực giấy tờ.</p>
+          </div>`;
+      }
+
+      if (v === "cam_face") {
+        const prompts = ["Nhìn thẳng vào khung hình", "Quay mặt sang trái", "Quay mặt sang phải"];
+        const pct = Math.round(((APP.livenessStep + 1) / 3) * 100);
+        return `
+          ${statusBar()}
+          ${appBar("Xác thực khuôn mặt", "nav('cam_back')")}
+          <div class="phone-body" style="text-align:center;">
+            <div style="font-size:18px;font-weight:500;margin-top:8px;">${prompts[APP.livenessStep]}</div>
+            <div class="face-oval"><span style="color:#A3A9B8;font-size:13px;">Bước ${APP.livenessStep + 1} / 3</span></div>
+            <div style="width:224px;height:4px;background:rgba(255,255,255,0.12);border-radius:2px;margin:0 auto;overflow:hidden;"><div class="live-bar-fill" style="transform:scaleX(${(pct / 100).toFixed(2)});"></div></div>
+          </div>
+          <div class="phone-footer">
+            <button class="btn btn-lg btn-primary" onclick="nextLiveness()">${APP.livenessStep < 2 ? "Bước tiếp theo" : "Hoàn tất xác thực"}</button>
+          </div>`;
+      }
+
+      if (v === "confirm_id") {
+        return `
+          ${statusBar()}
+          ${appBar("Thông tin định danh", "nav('cam_face')")}
+          ${stepper(4, "Thông tin cá nhân")}
+          <div class="phone-body">
+            <h1 class="m-h1">Kiểm tra thông tin CCCD</h1>
+            <p class="m-sub">Kiểm tra dữ liệu đọc từ CCCD trước khi bổ sung thông tin liên hệ.</p>
+            <div class="field"><label>Họ và tên</label><input class="input" value="${APP.form.fullName}" oninput="APP.form.fullName=this.value.toUpperCase()"></div>
+            <div class="field"><label>Số CCCD</label><input class="input mono" value="${APP.form.cccd}" oninput="APP.form.cccd=this.value"></div>
+            <div class="field"><label>Ngày sinh</label><input class="input mono" value="${APP.form.dob}" oninput="APP.form.dob=this.value"></div>
+            <div class="field"><label>Địa chỉ thường trú</label><input class="input" value="${APP.form.permAddress}" oninput="APP.form.permAddress=this.value"></div>
+          </div>
+          <div class="phone-footer">
+            <label class="chk-row"><input type="checkbox" ${APP.idConfirmed ? "checked" : ""} onchange="APP.idConfirmed=this.checked;render()"><span>Tôi xác nhận thông tin trên là chính xác</span></label>
+            <button class="btn btn-lg btn-primary" ${APP.idConfirmed ? "" : "disabled"} onclick="nav('contact_info')">Tiếp tục</button>
+          </div>`;
+      }
+
+      if (v === "contact_info") {
+        return `
+          ${statusBar()}
+          ${appBar("Thông tin bổ sung", "nav('confirm_id')")}
+          ${stepper(4, "Liên hệ và KYC")}
+          <div class="phone-body">
+            <div class="field"><label>Địa chỉ liên hệ <span class="req">*</span></label><textarea class="textarea" oninput="APP.form.contactAddress=this.value">${APP.form.contactAddress}</textarea></div>
+            <div class="field"><label>Email</label><input class="input" value="${APP.form.email}" oninput="APP.form.email=this.value"></div>
+            <div class="field"><label>Nghề nghiệp <span class="req">*</span></label>
+              <select class="select" onchange="APP.form.job=this.value">
+                <option ${APP.form.job === "Nhân viên văn phòng" ? "selected" : ""}>Nhân viên văn phòng</option>
+                <option ${APP.form.job === "Kỹ sư / CNTT" ? "selected" : ""}>Kỹ sư / CNTT</option>
+                <option ${APP.form.job === "Kinh doanh tự do" ? "selected" : ""}>Kinh doanh tự do</option>
+                <option ${APP.form.job === "Sinh viên" ? "selected" : ""}>Sinh viên</option>
+              </select>
+            </div>
+            <div class="field"><label>Đơn vị công tác</label><input class="input" value="${APP.form.company}" oninput="APP.form.company=this.value"></div>
+            <div class="field"><label>Mục đích mở tài khoản <span class="req">*</span></label>
+              <select class="select" onchange="APP.form.purpose=this.value">
+                <option ${APP.form.purpose === "Nhận lương" ? "selected" : ""}>Nhận lương</option>
+                <option ${APP.form.purpose === "Giao dịch cá nhân" ? "selected" : ""}>Giao dịch cá nhân</option>
+                <option ${APP.form.purpose === "Khác" ? "selected" : ""}>Khác</option>
+              </select>
+            </div>
+            <label class="chk-row" style="font-size:12px;color:var(--ink-2);"><input type="checkbox" ${APP.form.forceReview ? "checked" : ""} onchange="APP.form.forceReview=this.checked"><span>Chuyển thẩm định thủ công trên Operations Portal</span></label>
+          </div>
+          <div class="phone-footer">
+            <button class="btn btn-lg btn-primary" onclick="nav('review')">Xem lại hồ sơ</button>
+          </div>`;
+      }
+
+      if (v === "review") {
+        const maskedCccd = APP.form.cccd ? "*".repeat(Math.max(0, APP.form.cccd.length - 3)) + APP.form.cccd.slice(-3) : "—";
+        return `
+          ${statusBar()}
+          ${appBar("Xem lại hồ sơ", "nav('contact_info')")}
+          ${stepper(5, "Xem lại và xác nhận")}
+          <div class="phone-body">
+            <div class="m-sec" style="margin-top:0;"><span>Thông tin định danh</span></div>
+            <div class="kv-card">
+              <div class="kv-row"><span class="kv-k">Họ và tên</span><span class="kv-v">${APP.form.fullName}</span></div>
+              <div class="kv-row"><span class="kv-k">Ngày sinh</span><span class="kv-v mono">${APP.form.dob}</span></div>
+              <div class="kv-row"><span class="kv-k">Số CCCD</span><span class="kv-v mono">${maskedCccd}</span></div>
+            </div>
+            <div class="m-sec"><span>Thông tin liên hệ</span><a href="#" onclick="event.preventDefault();nav('contact_info',null,'back')">Sửa</a></div>
+            <div class="kv-card">
+              <div class="kv-row"><span class="kv-k">Số điện thoại</span><span class="kv-v mono">*******${APP.phone.slice(-3)}</span></div>
+              <div class="kv-row"><span class="kv-k">Địa chỉ liên hệ</span><span class="kv-v">${APP.form.contactAddress}</span></div>
+              <div class="kv-row"><span class="kv-k">Email</span><span class="kv-v">${APP.form.email || "—"}</span></div>
+            </div>
+            <div class="m-sec"><span>Nghề nghiệp và tài khoản</span><a href="#" onclick="event.preventDefault();nav('contact_info',null,'back')">Sửa</a></div>
+            <div class="kv-card">
+              <div class="kv-row"><span class="kv-k">Nghề nghiệp</span><span class="kv-v">${APP.form.job}</span></div>
+              <div class="kv-row"><span class="kv-k">Mục đích mở TK</span><span class="kv-v">${APP.form.purpose}</span></div>
+              <div class="kv-row"><span class="kv-k">Loại tài khoản</span><span class="kv-v">Thanh toán cá nhân · VND</span></div>
+            </div>
+          </div>
+          <div class="phone-footer">
+            <button class="btn btn-lg btn-primary" onclick="nav('terms')">Tiếp tục điều khoản</button>
+          </div>`;
+      }
+
+      if (v === "terms") {
+        const ok = APP.t1 && APP.t2 && APP.t3;
+        return `
+          ${statusBar()}
+          ${appBar("Điều khoản và xác nhận", "nav('review')")}
+          ${stepper(5, "Xác nhận")}
+          <div class="phone-body">
+            <div class="terms-box">
+              <h4>1. Phạm vi áp dụng</h4><p>Quy định việc mở và sử dụng tài khoản thanh toán cá nhân bằng phương thức điện tử (eKYC) tại Ngân hàng TMCP ABC.</p>
+              <h4>2. Xác minh thông tin</h4><p>Ngân hàng thực hiện đối chiếu eKYC, dữ liệu CIF và sàng lọc phòng chống rửa tiền theo quy định hiện hành.</p>
+              <h4>3. Bảo vệ dữ liệu cá nhân</h4><p>Dữ liệu sinh trắc học và giấy tờ tùy thân được lưu trữ và xử lý theo Nghị định 13/2023/NĐ-CP.</p>
+            </div>
+            <label class="chk-row"><input type="checkbox" ${APP.t1 ? "checked" : ""} onchange="APP.t1=this.checked;render()"><span>Đồng ý với Điều khoản mở và sử dụng tài khoản thanh toán</span></label>
+            <label class="chk-row"><input type="checkbox" ${APP.t2 ? "checked" : ""} onchange="APP.t2=this.checked;render()"><span>Đồng ý cho Ngân hàng ABC xử lý dữ liệu cá nhân</span></label>
+            <label class="chk-row"><input type="checkbox" ${APP.t3 ? "checked" : ""} onchange="APP.t3=this.checked;render()"><span>Cam kết thông tin cung cấp là đầy đủ và chính xác</span></label>
+          </div>
+          <div class="phone-footer">
+            <button class="btn btn-lg btn-primary" ${ok ? "" : "disabled"} onclick="doSubmitApp()">Gửi hồ sơ</button>
+          </div>`;
+      }
+
+      if (v === "result") {
+        const app = db.applications.find(a => a.id === APP.currentAppId);
+        if (!app) { nav("welcome"); return ""; }
+        const isOk = app.status === "COMPLETED";
+        return `
+          ${statusBar()}
+          ${appBar("Kết quả đăng ký", "nav('welcome')")}
+          <div class="phone-body">
+            <div class="res-box ${isOk ? "ok" : "warn"}">
+              ${isOk ? SVG_CHECK_ANIM : ""}
+              <div style="margin-bottom:8px;">${statusTag(app.status)}</div>
+              <h2 style="font-size:20px;margin-bottom:6px;">${isOk ? "Mở tài khoản thành công" : "Hồ sơ đang được kiểm tra"}</h2>
+              ${isOk ? `<div style="font-size:12px;color:var(--ink-2)">Số tài khoản thanh toán</div><div class="acct-display">${fmtAcct(app.accountNumber)}</div>` : `<div style="font-size:13px;color:var(--ink-2)">Lý do: ${app.reason}. Thời gian phản hồi dự kiến trong 4 giờ làm việc.</div>`}
+            </div>
+            <div class="kv-card">
+              <div class="kv-row"><span class="kv-k">Mã hồ sơ</span><span class="kv-v mono">${app.id}</span></div>
+              <div class="kv-row"><span class="kv-k">Chủ tài khoản</span><span class="kv-v">${app.fullName}</span></div>
+              <div class="kv-row"><span class="kv-k">Kênh đăng ký</span><span class="kv-v">ABC Mobile</span></div>
+            </div>
+          </div>
+          <div class="phone-footer">
+            ${isOk ? `<button class="btn btn-lg btn-primary" onclick="nav('activate')">Kích hoạt dịch vụ</button>` : `<a class="btn btn-lg btn-primary" href="website.html#SCR-B01-01" target="_blank">Mở Operations Portal</a>`}
+            <button class="btn btn-lg btn-secondary" onclick="nav('track_list')">Theo dõi hồ sơ</button>
+          </div>`;
+      }
+
+      if (v === "activate") {
+        const app = db.applications.find(a => a.id === APP.currentAppId);
+        return `
+          ${statusBar()}
+          ${appBar("Kích hoạt dịch vụ", "nav('result')")}
+          <div class="phone-body">
+            <h1 class="m-h1">Thiết lập mật khẩu</h1>
+            <p class="m-sub">Tài khoản <span class="mono">${fmtAcct(app ? app.accountNumber : "")}</span> đã sẵn sàng để kích hoạt trên ABC Mobile.</p>
+            <div class="field"><label>Mật khẩu đăng nhập <span class="req">*</span></label><input id="actPass" class="input" type="password" value="AbcBank@2026"><span class="field-hint">Tối thiểu 8 ký tự gồm chữ và số</span></div>
+            <div class="field"><label>Nhập lại mật khẩu <span class="req">*</span></label><input id="actPass2" class="input" type="password" value="AbcBank@2026"></div>
+          </div>
+          <div class="phone-footer">
+            <button class="btn btn-lg btn-primary" onclick="doActivate()">Kích hoạt dịch vụ</button>
+          </div>`;
+      }
+
+      if (v === "track_auth") {
+        return `
+          ${statusBar()}
+          ${appBar("Tra cứu hồ sơ", "nav('welcome')")}
+          <div class="phone-body">
+            <h1 class="m-h1">Xác thực để xem hồ sơ</h1>
+            <p class="m-sub">Nhập số điện thoại đã đăng ký hoặc xem danh sách hồ sơ hiện có.</p>
+            <div class="field">
+              <label>Số điện thoại</label>
+              <div class="phone-input-wrap"><span class="phone-prefix mono">+84</span><input type="tel" class="mono" value="${APP.phone}" placeholder="0912345678" oninput="APP.phone=this.value.replace(/\\s/g,'')"></div>
+            </div>
+            ${APP.otpErr ? `<div class="alert alert-danger">${APP.otpErr}</div>` : ""}
+          </div>
+          <div class="phone-footer">
+            <button class="btn btn-lg btn-primary" onclick="validateAndSendOtp('track_list')">Gửi mã OTP</button>
+            <button class="btn btn-lg btn-secondary" onclick="APP.phone='';nav('track_list')">Xem tất cả hồ sơ</button>
+          </div>`;
+      }
+
+      if (v === "track_list") {
+        const list = APP.phone ? db.applications.filter(a => a.phone === APP.phone) : db.applications;
+        return `
+          ${statusBar()}
+          ${appBar("Hồ sơ của tôi", "nav('welcome')", bellBtn(APP.phone))}
+          <div class="phone-body">
+            ${list.length ? list.map(a => `
+              <div class="app-card" onclick="APP.currentAppId='${a.id}';nav('app_detail')">
+                <div><div class="mono" style="font-size:13px;font-weight:500;">${a.id}</div><div style="font-size:12px;color:var(--ink-2);margin-top:2px;">${a.fullName || a.phone}</div></div>
+                ${statusTag(a.status)}
+              </div>`).join("") : `<div class="alert alert-info">Chưa có hồ sơ nào cho số điện thoại này.</div>`}
+          </div>
+          <div class="phone-footer">
+            <button class="btn btn-lg btn-primary" onclick="APP.eligible=false;nav('eligible')">Mở tài khoản mới</button>
+          </div>`;
+      }
+
+      if (v === "app_detail") {
+        const a = db.applications.find(x => x.id === APP.currentAppId);
+        if (!a) { nav("track_list"); return ""; }
+        return `
+          ${statusBar()}
+          ${appBar("Chi tiết hồ sơ", "nav('track_list')", bellBtn(a.phone))}
+          <div class="phone-body">
+            <div class="res-box ${a.status === "COMPLETED" ? "ok" : a.status === "REJECTED" ? "err" : "warn"}">
+              <div style="margin-bottom:6px;">${statusTag(a.status)}</div>
+              ${a.accountNumber ? `<div class="mono" style="font-size:18px;font-weight:500;">${fmtAcct(a.accountNumber)}</div>` : ""}
+              ${a.supplementNote ? `<div style="font-size:13px;color:var(--ink-2);margin-top:6px;">${a.supplementNote}</div>` : ""}
+              ${a.rejectReason ? `<div style="font-size:13px;color:var(--ink-2);margin-top:6px;">${a.rejectReason}</div>` : ""}
+            </div>
+            <div class="kv-card">
+              <div class="kv-row"><span class="kv-k">Mã hồ sơ</span><span class="kv-v mono">${a.id}</span></div>
+              <div class="kv-row"><span class="kv-k">Chủ hồ sơ</span><span class="kv-v">${a.fullName || "—"}</span></div>
+              <div class="kv-row"><span class="kv-k">Số điện thoại</span><span class="kv-v mono">${a.phone}</span></div>
+              <div class="kv-row"><span class="kv-k">Địa chỉ liên hệ</span><span class="kv-v">${a.contactAddress || "—"}</span></div>
+            </div>
+            <div class="m-sec">Lịch sử xử lý</div>
+            <div class="kv-card" style="padding:8px 16px;font-size:12px;">
+              ${(a.history || []).map(h => `<div style="padding:8px 0;border-bottom:1px solid var(--hairline);"><div style="font-weight:500;">${h.action}</div><div style="color:var(--ink-3);margin-top:2px;"><span class="mono">${h.at}</span> · ${h.detail}</div></div>`).join("")}
+            </div>
+          </div>
+          <div class="phone-footer">
+            ${a.status === "NEED_MORE_INFO" ? `<button class="btn btn-lg btn-primary" onclick="APP.suppAddr='${(a.contactAddress || "").replace(/'/g, "")}';APP.suppNote='';APP.suppRetake=false;nav('supplement')">Bổ sung hồ sơ</button>` : ""}
+            ${a.status === "COMPLETED" && !a.activated ? `<button class="btn btn-lg btn-primary" onclick="nav('activate')">Kích hoạt dịch vụ</button>` : ""}
+            ${a.status === "COMPLETED" && a.activated ? `<button class="btn btn-lg btn-primary" onclick="APP.loggedInAppId='${a.id}';nav('bank_home')">Mở tài khoản</button>` : ""}
+            ${["DRAFT", "UNDER_REVIEW", "NEED_MORE_INFO"].includes(a.status) ? `<button class="btn btn-ghost-danger" onclick="nav('cancel')">Hủy hồ sơ</button>` : ""}
+          </div>`;
+      }
+
+      if (v === "supplement") {
+        const a = db.applications.find(x => x.id === APP.currentAppId);
+        return `
+          ${statusBar()}
+          ${appBar("Bổ sung hồ sơ", "nav('app_detail')")}
+          <div class="phone-body">
+            <div class="alert alert-warn" style="margin-bottom:16px;">${a ? a.supplementNote : ""}</div>
+            <div class="field">
+              <button class="btn btn-secondary" style="width:100%" onclick="APP.suppRetake=true;toast('Đã cập nhật ảnh CCCD');render()">${icon("camera", 16)}Chụp lại CCCD</button>
+              ${APP.suppRetake ? `<div style="font-size:12px;color:var(--ok);margin-top:4px;">Đã ghi nhận mặt trước và mặt sau</div>` : ""}
+            </div>
+            <div class="field"><label>Địa chỉ liên hệ <span class="req">*</span></label><textarea class="textarea" oninput="APP.suppAddr=this.value">${APP.suppAddr}</textarea></div>
+            <div class="field"><label>Ghi chú gửi ngân hàng</label><textarea class="textarea" placeholder="Ghi chú" oninput="APP.suppNote=this.value">${APP.suppNote}</textarea></div>
+          </div>
+          <div class="phone-footer">
+            <button class="btn btn-lg btn-primary" onclick="ABC_DB.submitSupplement(APP.currentAppId, APP.suppAddr, APP.suppNote);toast('Đã gửi thông tin bổ sung');nav('app_detail')">Gửi bổ sung</button>
+          </div>`;
+      }
+
+      if (v === "cancel") {
+        return `
+          ${statusBar()}
+          ${appBar("Hủy hồ sơ", "nav('app_detail')")}
+          <div class="phone-body">
+            <h1 class="m-h1">Hủy hồ sơ đăng ký</h1>
+            <p class="m-sub">Hồ sơ <span class="mono">${APP.currentAppId}</span> sẽ bị hủy và không thể khôi phục.</p>
+            <div class="field"><label>Lý do hủy <span class="req">*</span></label>
+              <select class="select" onchange="APP.cancelReason=this.value">
+                <option>Không còn nhu cầu mở tài khoản</option>
+                <option>Muốn đăng ký lại với thông tin khác</option>
+                <option>Sẽ mở tài khoản tại quầy</option>
+              </select>
+            </div>
+          </div>
+          <div class="phone-footer">
+            <button class="btn btn-lg btn-danger-outline" onclick="ABC_DB.cancelApplication(APP.currentAppId, APP.cancelReason);toast('Đã hủy hồ sơ');nav('track_list')">Xác nhận hủy</button>
+            <button class="btn btn-ghost" onclick="nav('app_detail')">Quay lại</button>
+          </div>`;
+      }
+
+      if (v === "noti") {
+        const list = db.notifications;
+        list.forEach(n => n.unread = false);
+        ABC_DB.save(db);
+        return `
+          ${statusBar()}
+          ${appBar("Thông báo", APP.loggedInAppId ? "nav('bank_home')" : "nav('track_list')")}
+          <div class="phone-body">
+            ${list.map(n => `
+              <div style="padding:12px 0;border-bottom:1px solid var(--hairline);">
+                <div style="font-size:14px;font-weight:500;">${n.title}</div>
+                <div style="font-size:13px;color:var(--ink-2);margin:4px 0;">${n.body}</div>
+                <div class="mono" style="font-size:12px;color:var(--ink-3)">${n.at} · ${n.channel}</div>
+              </div>`).join("")}
+          </div>`;
+      }
+
+      return "";
+    }
+
+    function renderSheet() {
+      if (!APP.sheet) return "";
+      const db = ABC_DB.load();
+      const acct = db.applications.find(a => a.id === APP.loggedInAppId);
+      if (APP.sheet === "transfer" && acct) {
+        const contacts = acct.contacts || [];
+        return `
+          <div class="sheet-bg anim-fade" onclick="APP.sheet=null;render()">
+            <div class="sheet anim-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <h3 style="margin:0 0 12px;font-size:16px;">Chuyển khoản 24/7</h3>
+              <div style="font-size:12px;color:var(--ink-3);margin-bottom:6px;">Danh bạ đã lưu</div>
+              <div class="contact-chips">
+                ${contacts.map(c => `<button class="c-chip" onclick="APP.transferTo='${c.acct} — ${c.name}';render()"><div style="font-weight:500;">${c.name}</div><div class="mono" style="font-size:11px;color:var(--ink-3)">${c.bank}</div></button>`).join("")}
+              </div>
+              <div class="field"><label>Tài khoản nhận</label><input class="input" value="${APP.transferTo}" oninput="APP.transferTo=this.value"></div>
+              <div class="field"><label>Số tiền (VND)</label><input class="input mono" type="number" value="${APP.transferAmt}" oninput="APP.transferAmt=this.value"><span class="field-hint">Hạn mức ngày: ${(acct.dailyLimit || 50000000).toLocaleString("vi-VN")} VND</span></div>
+              <div class="field"><label>Nội dung</label><input class="input" value="${APP.transferMemo}" oninput="APP.transferMemo=this.value"></div>
+              <button class="btn btn-lg btn-primary" onclick="doTransfer()">Xác nhận chuyển tiền</button>
+            </div>
+          </div>`;
+      }
+      if (APP.sheet === "kyc_info" && acct) {
+        return `
+          <div class="sheet-bg anim-fade" onclick="APP.sheet=null;render()">
+            <div class="sheet anim-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <h3 style="margin:0;font-size:16px;">Thông tin định danh eKYC</h3>
+                <span class="status-tag"><span class="s-dot ok"></span>Đã xác minh</span>
+              </div>
+              <div class="kv-card">
+                <div class="kv-row"><span class="kv-k">Họ và tên</span><span class="kv-v">${acct.fullName}</span></div>
+                <div class="kv-row"><span class="kv-k">Ngày sinh</span><span class="kv-v mono">${acct.dob || "—"}</span></div>
+                <div class="kv-row"><span class="kv-k">Mã CIF</span><span class="kv-v mono">${acct.cif || "—"}</span></div>
+                <div class="kv-row"><span class="kv-k">Số CCCD</span><span class="kv-v mono">*********${String(acct.cccd || "").slice(-3)}</span></div>
+                <div class="kv-row"><span class="kv-k">Số điện thoại</span><span class="kv-v mono">*******${String(acct.phone || "").slice(-3)}</span></div>
+                <div class="kv-row"><span class="kv-k">Địa chỉ liên hệ</span><span class="kv-v">${acct.contactAddress || "—"}</span></div>
+              </div>
+              <button class="btn btn-lg btn-secondary" onclick="APP.sheet=null;render()">Đóng</button>
+            </div>
+          </div>`;
+      }
+      if (APP.sheet === "limit_sheet" && acct) {
+        const limM = Math.round((acct.dailyLimit || 50000000) / 1000000);
+        return `
+          <div class="sheet-bg anim-fade" onclick="APP.sheet=null;render()">
+            <div class="sheet anim-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <h3 style="margin:0;font-size:16px;">Hạn mức chuyển khoản ngày</h3>
+                <span class="mono" id="limLabel" style="font-size:15px;font-weight:500;color:var(--accent);">${limM} triệu VND</span>
+              </div>
+              <input type="range" class="range-slider" id="limRange" min="10" max="100" step="5" value="${limM}" oninput="document.getElementById('limLabel').textContent=this.value+' triệu VND'">
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);margin:6px 0 18px;"><span class="mono">10 triệu</span><span class="mono">50 triệu</span><span class="mono">100 triệu (tối đa eKYC)</span></div>
+              <button class="btn btn-lg btn-primary" onclick="ABC_DB.updateLimit(APP.loggedInAppId, Number(document.getElementById('limRange').value)*1000000);APP.sheet=null;toast('Đã lưu hạn mức chuyển khoản ngày');render()">Lưu hạn mức</button>
+            </div>
+          </div>`;
+      }
+      if (APP.sheet === "devices_sheet") {
+        return `
+          <div class="sheet-bg anim-fade" onclick="APP.sheet=null;render()">
+            <div class="sheet anim-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <h3 style="margin:0 0 14px;font-size:16px;">Thiết bị đang đăng nhập</h3>
+              <div class="kv-card">
+                ${APP.devices.map(d => `
+                  <div class="kv-row">
+                    <div><div style="font-weight:500;">${d.name}</div><div style="font-size:12px;color:var(--ink-3)">${d.meta}</div></div>
+                    ${d.current ? `<span class="status-tag"><span class="s-dot ok"></span>Hiện tại</span>` : `<button class="btn btn-sm btn-danger-outline" onclick="APP.devices=APP.devices.filter(x=>x.id!=='${d.id}');toast('Đã thu hồi phiên đăng nhập');render()">Thu hồi</button>`}
+                  </div>`).join("")}
+              </div>
+              <button class="btn btn-lg btn-secondary" onclick="APP.sheet=null;render()">Đóng</button>
+            </div>
+          </div>`;
+      }
+      if (APP.sheet === "pass_sheet") {
+        return `
+          <div class="sheet-bg anim-fade" onclick="APP.sheet=null;render()">
+            <div class="sheet anim-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <h3 style="margin:0 0 14px;font-size:16px;">Đổi mật khẩu đăng nhập</h3>
+              <div class="field"><label>Mật khẩu mới</label><input id="newPass1" class="input" type="password" placeholder="Tối thiểu 8 ký tự"></div>
+              <div class="field"><label>Nhập lại mật khẩu</label><input id="newPass2" class="input" type="password" placeholder="Nhập lại mật khẩu"></div>
+              <button class="btn btn-lg btn-primary" onclick="doChangePass()">Cập nhật mật khẩu</button>
+            </div>
+          </div>`;
+      }
+      if (APP.sheet === "pot_manage" && acct) {
+        const pot = (acct.pots || []).find(p => p.id === APP.activePotId);
+        if (!pot) return "";
+        return `
+          <div class="sheet-bg anim-fade" onclick="APP.sheet=null;render()">
+            <div class="sheet anim-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <h3 style="margin:0;font-size:16px;">${pot.name}</h3>
+                <span class="mono" style="font-size:13px;color:var(--accent);">${pot.saved.toLocaleString("vi-VN")} VND</span>
+              </div>
+              <div style="font-size:12px;color:var(--ink-3);margin-bottom:14px;">Mục tiêu: ${pot.target.toLocaleString("vi-VN")} VND</div>
+              <div class="preset-row">
+                <button class="btn btn-sm btn-outline mono" onclick="APP.potMoveAmt='500000';render()">500k</button>
+                <button class="btn btn-sm btn-outline mono" onclick="APP.potMoveAmt='1000000';render()">1tr</button>
+                <button class="btn btn-sm btn-outline mono" onclick="APP.potMoveAmt='2000000';render()">2tr</button>
+              </div>
+              <div class="field"><label>Số tiền (VND)</label><input class="input mono" type="number" value="${APP.potMoveAmt}" oninput="APP.potMoveAmt=this.value"></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                <button class="btn btn-primary" onclick="doPotMove('${pot.id}', Number(APP.potMoveAmt), 'in');APP.sheet=null;render()">Nạp vào hũ</button>
+                <button class="btn btn-secondary" onclick="doPotMove('${pot.id}', Number(APP.potMoveAmt), 'out');APP.sheet=null;render()">Rút về TK</button>
+              </div>
+              ${pot.saved === 0 ? `<button class="btn btn-ghost-danger" style="width:100%;" onclick="ABC_DB.deletePot(APP.loggedInAppId,'${pot.id}');APP.sheet=null;toast('Đã xóa hũ trống');render()">Xóa hũ này</button>` : `<button class="btn btn-ghost" style="width:100%;" onclick="doPotMove('${pot.id}', ${pot.saved}, 'out');APP.sheet=null;render()">Rút toàn bộ về TK chính</button>`}
+            </div>
+          </div>`;
+      }
+      if (APP.sheet === "cat_detail" && acct && APP.activeCat) {
+        const list = (acct.transactions || []).filter(t => (t.category || (t.amount >= 0 ? "Thu nhập" : "Chi tiêu")) === APP.activeCat);
+        return `
+          <div class="sheet-bg anim-fade" onclick="APP.sheet=null;render()">
+            <div class="sheet anim-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h3 style="margin:0;font-size:16px;">Danh mục: ${APP.activeCat}</h3>
+                <span class="mono" style="font-size:12px;color:var(--ink-3)">${list.length} giao dịch</span>
+              </div>
+              <div class="kv-card" style="padding:4px 16px;max-height:260px;overflow-y:auto;">
+                ${list.map(tx => `
+                  <div class="tx-row" style="cursor:default;">
+                    <div><div style="font-weight:500;">${tx.title}</div><div class="mono" style="font-size:12px;color:var(--ink-3)">${tx.at}</div></div>
+                    <span class="mono" style="font-weight:500;color:${tx.amount >= 0 ? "var(--ok)" : "var(--ink-1)"}">${tx.amount >= 0 ? "+" : ""}${tx.amount.toLocaleString("vi-VN")}</span>
+                  </div>`).join("")}
+              </div>
+              <button class="btn btn-lg btn-secondary" onclick="APP.sheet=null;render()">Đóng</button>
+            </div>
+          </div>`;
+      }
+      if (APP.sheet === "new_pot" && acct) {
+        return `
+          <div class="sheet-bg anim-fade" onclick="APP.sheet=null;render()">
+            <div class="sheet anim-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <h3 style="margin:0 0 16px;font-size:16px;">Tạo hũ mục tiêu mới</h3>
+              <div class="field"><label>Tên mục tiêu</label><input class="input" value="${APP.newPotName}" placeholder="VD: Mua máy tính" oninput="APP.newPotName=this.value"></div>
+              <div class="field"><label>Số tiền mục tiêu (VND)</label><input class="input mono" type="number" value="${APP.newPotTarget}" oninput="APP.newPotTarget=this.value"></div>
+              <button class="btn btn-lg btn-primary" onclick="if(!APP.newPotName.trim()){toast('Nhập tên mục tiêu');return;}ABC_DB.createPot(APP.loggedInAppId,APP.newPotName.trim(),Number(APP.newPotTarget)||10000000);APP.sheet=null;toast('Đã tạo hũ tiết kiệm');render()">Tạo hũ</button>
+            </div>
+          </div>`;
+      }
+      if (APP.sheet === "vcard" && acct) {
+        const vc = acct.virtualCard || { number: "4582 9104 7721 3098", expiry: "12/28", cvv: "739" };
+        return `
+          <div class="sheet-bg anim-fade" onclick="APP.sheet=null;render()">
+            <div class="sheet anim-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h3 style="margin:0;font-size:16px;">Thẻ ảo thanh toán online</h3>
+                <button class="btn btn-sm btn-ghost" onclick="APP.showVCard=!APP.showVCard;render()">${icon(APP.showVCard ? "eyeOff" : "eye", 15)}${APP.showVCard ? "Ẩn" : "Hiện"}</button>
+              </div>
+              <div class="kv-card">
+                <div class="kv-row"><span class="kv-k">Số thẻ ảo</span><span class="kv-v mono">${APP.showVCard ? vc.number : "•••• •••• •••• " + vc.number.slice(-4)}</span></div>
+                <div class="kv-row"><span class="kv-k">Hiệu lực</span><span class="kv-v mono">${vc.expiry}</span></div>
+                <div class="kv-row"><span class="kv-k">CVV</span><span class="kv-v mono">${APP.showVCard ? vc.cvv : "•••"}</span></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button class="btn btn-secondary" onclick="copyText('${vc.number.replace(/\s/g, "")}','Đã sao chép số thẻ ảo')">${icon("copy", 15)}Sao chép</button>
+                <button class="btn btn-primary" onclick="ABC_DB.regenerateVirtualCard(APP.loggedInAppId);toast('Đã cấp số thẻ ảo mới');render()">${icon("rotateCw", 15)}Tạo số mới</button>
+              </div>
+            </div>
+          </div>`;
+      }
+      if (APP.sheet === "topup" && acct) {
+        return `
+          <div class="sheet-bg anim-fade" onclick="APP.sheet=null;render()">
+            <div class="sheet anim-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <h3 style="margin:0 0 16px;font-size:16px;">Nạp tiền vào tài khoản</h3>
+              <div class="field"><label>Nguồn tiền</label>
+                <select class="select" onchange="APP.topUpSrc=this.value">
+                  <option ${APP.topUpSrc.includes("Vietcombank") ? "selected" : ""}>Thẻ liên kết Vietcombank *4821</option>
+                  <option ${APP.topUpSrc.includes("Techcombank") ? "selected" : ""}>Thẻ liên kết Techcombank *9014</option>
+                  <option ${APP.topUpSrc.includes("NAPAS") ? "selected" : ""}>Thẻ nội địa NAPAS 24/7</option>
+                </select>
+              </div>
+              <div class="preset-row">
+                <button class="btn btn-sm btn-outline mono" onclick="APP.topUpAmt='500000';render()">500.000</button>
+                <button class="btn btn-sm btn-outline mono" onclick="APP.topUpAmt='2000000';render()">2.000.000</button>
+                <button class="btn btn-sm btn-outline mono" onclick="APP.topUpAmt='5000000';render()">5.000.000</button>
+              </div>
+              <div class="field"><label>Số tiền (VND)</label><input class="input mono" type="number" value="${APP.topUpAmt}" oninput="APP.topUpAmt=this.value"></div>
+              <button class="btn btn-lg btn-primary" onclick="doTopUp()">Xác nhận nạp tiền</button>
+            </div>
+          </div>`;
+      }
+      if (APP.sheet === "receipt" && APP.selectedTx) {
+        const tx = APP.selectedTx;
+        return `
+          <div class="sheet-bg anim-fade" onclick="APP.sheet=null;render()">
+            <div class="sheet anim-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <h3 style="margin:0;font-size:16px;">Biên lai giao dịch</h3>
+                <span class="status-tag"><span class="s-dot ok"></span>Thành công</span>
+              </div>
+              <div class="mono" style="font-size:24px;font-weight:500;color:${tx.amount >= 0 ? "var(--ok)" : "var(--ink-1)"};margin-bottom:16px;">${tx.amount >= 0 ? "+" : ""}${tx.amount.toLocaleString("vi-VN")} VND</div>
+              <div class="kv-card">
+                <div class="kv-row"><span class="kv-k">Mã giao dịch</span><span class="kv-v mono">${tx.ref}</span></div>
+                <div class="kv-row"><span class="kv-k">Thời gian</span><span class="kv-v mono">${tx.at}</span></div>
+                <div class="kv-row"><span class="kv-k">Nội dung</span><span class="kv-v">${tx.title}</span></div>
+                <div class="kv-row"><span class="kv-k">Tài khoản</span><span class="kv-v mono">${fmtAcct(acct ? acct.accountNumber : "")}</span></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button class="btn btn-secondary" onclick="copyText('${tx.ref}','Đã sao chép mã giao dịch')">${icon("copy", 15)}Sao chép mã</button>
+                <button class="btn btn-primary" onclick="APP.sheet=null;render()">Đóng</button>
+              </div>
+            </div>
+          </div>`;
+      }
+      if (APP.sheet === "qr" && acct) {
+        return `
+          <div class="sheet-bg anim-fade" onclick="APP.sheet=null;render()">
+            <div class="sheet anim-sheet" style="text-align:center;" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <h3 style="margin:0 0 4px;font-size:16px;">Mã VietQR</h3>
+              <div style="font-size:13px;color:var(--ink-2);margin-bottom:16px;">${acct.fullName} · <span class="mono">${fmtAcct(acct.accountNumber)}</span></div>
+              <div style="width:176px;height:176px;margin:0 auto 16px;border:1px solid var(--hairline-strong);border-radius:12px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:12px;background:#FFFFFF;">
+                ${Array.from({ length: 36 }, (_, i) => `<div style="background:${(i * 7 + 3) % 3 === 0 ? "#111827" : "#ECEFF4"};border-radius:2px;"></div>`).join("")}
+              </div>
+              <button class="btn btn-lg btn-secondary" onclick="APP.sheet=null;render()">Đóng</button>
+            </div>
+          </div>`;
+      }
+      return "";
+    }
+
+    function validateAndSendOtp(nextView) {
+      if (!/^0(3|5|7|8|9)\d{8}$/.test(APP.phone)) {
+        APP.otpErr = "Số điện thoại gồm 10 chữ số, bắt đầu 03, 05, 07, 08 hoặc 09";
+        render();
+        return;
+      }
+      startOtp(APP.phone, nextView);
+    }
+
+    function verifyOtp() {
+      if (APP.otpInput.trim() !== APP.otpCode) {
+        APP.otpErr = "Mã OTP không chính xác";
+        render();
+        return;
+      }
+      clearInterval(APP.otpTimer);
+      if (APP.otpNext === "draft_ok") {
+        const res = ABC_DB.createDraft(APP.phone);
+        APP.currentAppId = res.app.id;
+        toast(res.resumed ? "Đã khôi phục hồ sơ nháp" : "Đã khởi tạo hồ sơ nháp");
+        nav("draft_ok");
+      } else {
+        nav("track_list");
+      }
+    }
+
+    function runOcr() {
+      nav("ocr_wait");
+      setTimeout(() => { APP.livenessStep = 0; nav("cam_face"); }, 800);
+    }
+
+    function nextLiveness() {
+      if (APP.livenessStep < 2) { APP.livenessStep++; render(); }
+      else { toast("Xác thực khuôn mặt thành công"); nav("confirm_id"); }
+    }
+
+    function doSubmitApp() {
+      const app = ABC_DB.submitApplication(APP.currentAppId, {
+        fullName: APP.form.fullName,
+        dob: APP.form.dob,
+        cccd: APP.form.cccd,
+        permAddress: APP.form.permAddress,
+        contactAddress: APP.form.contactAddress,
+        email: APP.form.email,
+        job: APP.form.job,
+        company: APP.form.company,
+        position: APP.form.position,
+        purpose: APP.form.purpose,
+      }, APP.form.forceReview);
+      if (app) nav("result");
+    }
+
+    function doActivate() {
+      const p1 = document.getElementById("actPass").value;
+      const p2 = document.getElementById("actPass2").value;
+      if (p1.length < 8 || p1 !== p2) { toast("Mật khẩu tối thiểu 8 ký tự và phải khớp nhau"); return; }
+      ABC_DB.activateAccount(APP.currentAppId, p1);
+      APP.loggedInAppId = APP.currentAppId;
+      toast("Đã kích hoạt ABC Mobile");
+      nav("bank_home");
+    }
+
+    function doLogin() {
+      const db = ABC_DB.load();
+      const acct = db.applications.find(a => a.phone === APP.loginPhone && a.status === "COMPLETED" && a.activated && a.password === APP.loginPass);
+      if (!acct) { APP.loginErr = "Sai số điện thoại hoặc mật khẩu"; render(); return; }
+      APP.loggedInAppId = acct.id;
+      nav("bank_home");
+    }
+
+    function triggerShutter(cb) {
+      const phone = document.getElementById("phone");
+      const fl = document.createElement("div");
+      fl.className = "cam-flash";
+      phone.appendChild(fl);
+      setTimeout(() => { fl.remove(); cb(); }, 180);
+    }
+
+    function doTransfer() {
+      const amt = parseInt(APP.transferAmt, 10);
+      const dbBefore = ABC_DB.load();
+      const beforeAcct = dbBefore.applications.find(a => a.id === APP.loggedInAppId);
+      APP.prevBalance = beforeAcct ? beforeAcct.balance : null;
+      const res = ABC_DB.transferMoney(APP.loggedInAppId, APP.transferTo, amt, APP.transferMemo);
+      if (!res || res.error) { APP.prevBalance = null; toast((res && res.error) || "Số tiền không hợp lệ"); return; }
+      APP.sheet = null;
+      const acctNow = res.app;
+      const balTxt = APP.hideBalance ? "•••••••• VND" : Number(acctNow.balance || 0).toLocaleString("vi-VN") + " VND";
+      APP.lastNotiCount = ABC_DB.load().notifications.length;
+      render();
+      showPush("Biến động số dư", `TK •••• ${String(acctNow.accountNumber || "").slice(-3)} giảm -${amt.toLocaleString("vi-VN")} VND. Số dư: ${balTxt}.`);
+    }
+
+    function doPotMove(potId, amt, dir) {
+      const dbBefore = ABC_DB.load();
+      const beforeAcct = dbBefore.applications.find(a => a.id === APP.loggedInAppId);
+      APP.prevBalance = beforeAcct ? beforeAcct.balance : null;
+      const res = ABC_DB.movePotMoney(APP.loggedInAppId, potId, amt, dir);
+      if (!res) { APP.prevBalance = null; toast(dir === "in" ? "Số dư không đủ" : "Hũ không đủ số dư để rút"); return; }
+      render();
+      showPush(dir === "in" ? "Nạp vào hũ tiết kiệm" : "Nhận tiền từ hũ tiết kiệm", `${dir === "in" ? "Chuyển" : "Rút"} ${amt.toLocaleString("vi-VN")} VND thành công.`);
+    }
+
+    function doChangePass() {
+      const p1 = document.getElementById("newPass1").value;
+      const p2 = document.getElementById("newPass2").value;
+      if (p1.length < 8 || p1 !== p2) { toast("Mật khẩu tối thiểu 8 ký tự và khớp nhau"); return; }
+      ABC_DB.changePassword(APP.loggedInAppId, p1);
+      APP.sheet = null;
+      toast("Đã cập nhật mật khẩu mới");
+      render();
+    }
+
+    function doTopUp() {
+      const amt = parseInt(APP.topUpAmt, 10);
+      const dbBefore = ABC_DB.load();
+      const beforeAcct = dbBefore.applications.find(a => a.id === APP.loggedInAppId);
+      APP.prevBalance = beforeAcct ? beforeAcct.balance : null;
+      const res = ABC_DB.topUp(APP.loggedInAppId, APP.topUpSrc, amt);
+      if (!res) { APP.prevBalance = null; toast("Số tiền nạp không hợp lệ"); return; }
+      APP.sheet = null;
+      const balTxt = APP.hideBalance ? "•••••••• VND" : Number(res.balance || 0).toLocaleString("vi-VN") + " VND";
+      APP.lastNotiCount = ABC_DB.load().notifications.length;
+      render();
+      showPush("Nhận tiền vào tài khoản", `TK •••• ${String(res.accountNumber || "").slice(-3)} tăng +${amt.toLocaleString("vi-VN")} VND. Số dư: ${balTxt}.`);
+    }
+
+    function flipCard() {
+      APP.cardFlipped = !APP.cardFlipped;
+      const el = document.getElementById("cardFlipper");
+      if (el) el.classList.toggle("flipped", APP.cardFlipped);
+    }
+
+    function copyText(val, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val).catch(() => {});
+      toast(msg);
+    }
+
+    function openReceipt(idx) {
+      const db = ABC_DB.load();
+      const acct = db.applications.find(a => a.id === APP.loggedInAppId);
+      if (!acct) return;
+      const allTxs = acct.transactions || [];
+      const list = APP.txFilter === "all" ? allTxs : allTxs.filter(t => t.type === APP.txFilter);
+      const tx = list[idx];
+      if (!tx) return;
+      APP.selectedTx = Object.assign({ ref: "FT-20261201-" + String(482100 + idx * 137) }, tx);
+      APP.sheet = "receipt";
+      render();
+    }
+
+    function doToggleLock() {
+      const res = ABC_DB.toggleCardLock(APP.loggedInAppId);
+      if (!res) return;
+      toast(res.cardLocked ? "Đã khóa thẻ tạm thời" : "Đã mở khóa thẻ");
+      render();
+    }
+
+    function render() {
+      const phone = document.getElementById("phone");
+      phone.innerHTML = renderView() + renderSheet();
+      if (APP.shouldAnim) {
+        const body = phone.querySelector(".phone-body");
+        if (body) body.classList.add(APP.navDir);
+      }
+      bindCardTilt();
+      if (APP.view === "bank_home" && !APP.hideBalance && APP.prevBalance !== null) {
+        const db = ABC_DB.load();
+        const acct = db.applications.find(a => a.id === APP.loggedInAppId);
+        if (acct) tweenBalance(document.getElementById("balNum"), APP.prevBalance, acct.balance);
+        APP.prevBalance = null;
+      }
+      if (APP.pushData) renderPush();
+    }
+
+    window.addEventListener("storage", () => {
+      const db = ABC_DB.load();
+      const prev = APP.lastNotiCount;
+      APP.lastNotiCount = db.notifications.length;
+      render();
+      if (db.notifications.length > prev && db.notifications[0]) {
+        const n = db.notifications[0];
+        showPush(n.title, n.body);
+      }
+    });
+    render();
+  </script>
+</body>
+</html>
